@@ -459,3 +459,9 @@ details p{margin:10px 0 0}
 .dossier-sent{gap:6px}
 .dossier-checklist{gap:3px}
 [data-scene="2"].scene-active .dossier-checklist li:nth-child(3){animation-delay:1.15s}
+
+.claim-help{margin-block:0 10px}
+.footer-contact{display:flex;gap:8px 20px;flex-wrap:wrap}
+.footer-contact a{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:1060px){.services-expanded{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:670px) and (max-width:1059px){.services-expanded{grid-template-columns:repeat(2,minmax(0,1fr))}}
