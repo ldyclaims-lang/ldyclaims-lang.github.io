@@ -151,10 +151,10 @@ const sceneTitle = theater.querySelector('#story-scene-title');
 const sceneText = theater.querySelector('#story-scene-text');
 const progressSegments = [...theater.querySelectorAll('.story-progress li')];
 const scenes = [
-  {title: 'מתעדים את הנזק', text: 'שולחים ל־LDY תיאור של מה שקרה ותמונות אם יש.', duration: 1700},
-  {title: 'דנה וצוות LDY פותחים תיק', text: 'אנחנו מרכזים את הפרטים והמסמכים לתביעה.', duration: 1900},
-  {title: 'אנחנו מדברים ישירות עם הביטוח', text: 'צוות LDY מטפל בפנייה ומעדכן אתכם לאורך הדרך.', duration: 2100},
-  {title: 'חברת הביטוח העבירה את התשלום', text: 'התשלום מתקבל בחשבון הלקוח. LDY מלווה אתכם עד קבלתו.', duration: 2600}
+  {title: 'מתעדים את הנזק', text: 'מספרים לדנה מה קרה ומוסיפים תמונות אם יש.', duration: 1700},
+  {title: 'דנה וצוות LDY פותחים תיק', text: 'דנה והצוות עושים סדר בפרטים ומסבירים מה צריך להכין.', duration: 1900},
+  {title: 'אנחנו מדברים ישירות עם הביטוח', text: 'דנה וצוות LDY מרכזים את הטיפול מול הביטוח והגורמים הרלוונטיים ומעדכנים אתכם.', duration: 2750},
+  {title: 'חברת הביטוח העבירה את התשלום', text: 'הכסף מגיע לחשבון הלקוח, ודנה מלווה אותו עד קבלת התשלום.', duration: 2600}
 ];
 let storyTimer;
 let storyVisible = false;
