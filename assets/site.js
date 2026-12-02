@@ -173,7 +173,7 @@
       x += bw + 6 + r() * 20;
     }
     mk('path', { d, fill }, g);
-    if (lit) mk('path', { d: w, fill: '#E7C983', opacity: 0.4 }, g);
+    if (lit) mk('path', { d: w, fill: '#FFFFFF', opacity: 0.55 }, g);
   }
 
   function buildFilm(P, loop) {
@@ -187,12 +187,11 @@
     const rr = (a, b) => a + r() * (b - a);
 
     /* generated scenery and particles */
-    city(far, 11, -80, 1000, 40, 150, '#0F2545', false);
-    city(mid, 29, -140, 1500, 24, 96, '#142E55', true);
+    city(far, 11, -80, 1000, 40, 150, '#C3DAF0', false);
+    city(mid, 29, -140, 1500, 24, 96, '#A5C3E2', true);
     const stars = el('stars'); stars.textContent = '';
-    for (let i = 0; i < 44; i++) mk('circle', { cx: rr(60, 540).toFixed(0), cy: rr(72, 230).toFixed(0), r: rr(0.5, 1.6).toFixed(1), class: 'f-star', style: `animation-delay:${rr(0, 3.4).toFixed(2)}s` }, stars);
     const fill = (name, n, make) => { const g = el(name); g.textContent = ''; return Array.from({ length: n }, (_, i) => make(g, i)); };
-    const shards = fill('shards', 18, (g, i) => mk('path', { d: i % 2 ? 'M0-5l4 7-7 1Z' : 'M-4-3h8l-3 7Z', fill: i % 3 ? '#DCE6F2' : '#F8E6B0' }, g));
+    const shards = fill('shards', 18, (g, i) => mk('path', { d: i % 2 ? 'M0-5l4 7-7 1Z' : 'M-4-3h8l-3 7Z', fill: i % 3 ? '#2A4468' : '#C9A24B' }, g));
     const smoke = fill('smoke', 7, g => mk('circle', { r: 11 }, g));
     const CONF = ['#E7C983', '#C9A24B', '#FFFFFF', '#4CC79A', '#F8E6B0'];
     const conf = fill('conf', 34, (g, i) => mk('rect', { x: -3, y: -5, width: 6, height: 10, rx: 1.5, fill: CONF[i % 5] }, g));
@@ -362,7 +361,7 @@
       .to(q(['#f-bub1', '#f-bub2']), { scale: 0, duration: 0.3, ease: 'back.in(2)' }, 12.3)
       .to(q('#f-stamp'), { opacity: 1, scale: 1, duration: 0.26, ease: 'power4.in' }, 12.4)
       .to(q('#f-ring2'), { scale: 9, opacity: 0, duration: 0.8, ease: 'power2.out' }, 12.66)
-      .to(q('#f-wins rect'), { fill: '#FFF6D6', duration: 0.12, repeat: 3, yoyo: true, stagger: 0.02, ease: 'none' }, 12.66)
+      .to(q('#f-wins rect'), { fill: '#C9A24B', duration: 0.12, repeat: 3, yoyo: true, stagger: 0.02, ease: 'none' }, 12.66)
       .to(q('#f-bld'), { keyframes: { y: [0, 5, -2, 0] }, duration: 0.3, ease: 'none' }, 12.66);
     shake(5, 12.66, 0.4);
 
