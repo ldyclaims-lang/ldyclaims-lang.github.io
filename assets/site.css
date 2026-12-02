@@ -1137,3 +1137,19 @@ html:not(.motion) .story__line{transition:none;transform:none}
 /* the active step breathes with the film */
 .motion .story__step.is-on .story__n{animation:stepPulse 1.4s ease-out infinite}
 @keyframes stepPulse{0%{box-shadow:0 0 0 0 rgba(230,190,115,.75)}100%{box-shadow:0 0 0 12px rgba(230,190,115,0)}}
+/* v22: Dana's frame lets the film through, with the LDY seal; insurers sit in the site's own dark-and-gold */
+.pres__host picture::before{background:radial-gradient(120% 90% at 50% 10%,rgba(246,214,150,.2),rgba(200,146,58,.08) 55%,rgba(20,16,14,0) 100%);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:rgba(230,190,115,.85);box-shadow:0 0 0 8px rgba(200,146,58,.1),0 0 60px rgba(230,190,115,.28)}
+.pres__host picture::after{inset:auto auto 12% -3%;width:24%;height:auto;aspect-ratio:1;min-width:44px;border-radius:50%;background:#14100E url(img/ldy-mark.webp) 50% 46%/74% auto no-repeat;border:1.5px solid rgba(230,190,115,.9);box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 0 5px rgba(200,146,58,.16);z-index:1}
+.motion .pres__host picture::after{animation:sealIn .7s 1s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes sealIn{from{opacity:0;transform:scale(.3) rotate(-30deg)}}
+.has-film .pres__trust{background:linear-gradient(150deg,rgba(38,30,25,.82),rgba(20,16,14,.76));border:1px solid rgba(230,190,115,.6);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 24px 60px -30px #000}
+.pres__trust .insurers__title{color:#F3E3C2}
+.pres__trust .insurers__list{gap:10px}
+.pres__trust .insurers__list li{background:#fff;border-radius:14px;padding:8px 12px;box-shadow:0 0 0 1px rgba(230,190,115,.55),0 8px 18px -10px rgba(0,0,0,.7);align-self:stretch}
+.pres__trust .insurers__list img{mix-blend-mode:multiply}
+@media (max-width:760px){
+  .pres__trust .insurers__list.is-marq li{padding:6px 14px;margin-inline:5px}
+  .pres__trust .insurers__list.is-marq img{max-height:40px}
+}
+@media (min-width:1000px){.pres__trust .insurers__list img{max-height:56px}.pres__trust .insurers__list li{padding:6px 14px}}
+@media (min-width:761px) and (max-width:999px){.pres__trust .insurers__list img{max-height:66px}}
