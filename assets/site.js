@@ -640,7 +640,6 @@
       d.appendChild(im); host.appendChild(d); scenes.push(d);
     }
     let paused = false, cur = 0, handing = false, raf = 0;
-    try { paused = localStorage.getItem('ldy-film') === 'off'; } catch (e) {}
     const vids = [];
     const can = () => !paused && !document.hidden;
     const mark = i => {
@@ -679,7 +678,6 @@
       btn.hidden = false; paint();
       btn.addEventListener('click', () => {
         paused = !paused;
-        try { localStorage.setItem('ldy-film', paused ? 'off' : 'on'); } catch (e) {}
         paint();
         const v = vids[cur];
         if (paused) { if (v) v.pause(); } else run();
