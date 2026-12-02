@@ -127,9 +127,12 @@ h3{font-size:1.375rem;line-height:1.25}
 .f-txt--card{fill:#0B1D33;font-size:22px}
 .f-txt--note{fill:#44566C;font-size:15px;font-weight:600}
 .film__svg .f-amount{direction:ltr;unicode-bidi:bidi-override;font-family:var(--display);font-size:46px;fill:#0B1D33}
-#f-coins,#f-sparks,#f-env,#f-bub1,#f-bub2,#f-stamp,#f-photo,#f-finder,#f-burst,#f-other,#f-mine,#f-folder,#f-th1,#f-th2{opacity:0}
-.motion #f-world{opacity:0}
-.film--ready #f-world{opacity:1}
+#f-coins,#f-comet,#f-cell,#f-bar1,#f-bar2,#f-ring,#f-ring2,#f-burst,#f-env,#f-bub1,#f-bub2,#f-stamp,#f-pics,#f-other,#f-mine{opacity:0}
+.film__svg .f-coin text{font-family:var(--body);font-weight:700}
+.motion .f-star{animation:f-tw 3.4s ease-in-out infinite}
+@keyframes f-tw{50%{opacity:.25}}
+.motion #f-cam{opacity:0}
+.film--ready #f-cam{opacity:1}
 .film__bar{display:flex;align-items:center;gap:8px;margin-block-start:14px}
 .film__steps{display:flex;flex:1;gap:4px;min-width:0}
 .film__steps li{flex:1;min-width:0}
