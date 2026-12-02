@@ -981,3 +981,15 @@
   [].slice.call(ul.children).forEach(function (li) { var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); ul.appendChild(c); });
   ul.classList.add('is-marq');
 })();
+
+/* the presenter leans a little with the pointer */
+(function () {
+  var f = document.querySelector('.pres__host picture');
+  if (!f || !matchMedia('(hover:hover) and (min-width:1000px)').matches || !document.documentElement.classList.contains('motion')) return;
+  var q = 0;
+  addEventListener('pointermove', function (e) {
+    if (q) return; q = requestAnimationFrame(function () { q = 0;
+      f.style.setProperty('--mx', ((e.clientX / innerWidth - .5) * 14).toFixed(1) + 'px');
+      f.style.setProperty('--my', ((e.clientY / innerHeight - .5) * 8).toFixed(1) + 'px'); });
+  }, { passive: true });
+})();
