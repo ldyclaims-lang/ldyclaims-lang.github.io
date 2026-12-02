@@ -625,6 +625,46 @@
 
   /* ---------- claim form ---------- */
   const form = $('#claim-form');
+
+  // ---------- the film: three push-in shots, one per scroll step ----------
+  (function reel() {
+    const sec = $('#story');
+    if (!sec || !motion) return;
+    const scenes = $$('.reel__scene', sec), vids = scenes.map(x => $('video', x)), dots = $$('.reel__dot', sec);
+    sec.classList.add('reel--live');
+    vids.forEach(v => { v.removeAttribute('controls'); v.muted = true; });
+    let cur = -1, on = false;
+    const play = i => { const v = vids[i]; try { v.currentTime = 0; } catch (e) {} const pr = v.play(); if (pr) pr.catch(() => {}); };
+    const set = i => {
+      if (i === cur) return;
+      cur = i;
+      scenes.forEach((x, k) => x.classList.toggle('is-on', k === i));
+      dots.forEach((d, k) => { d.classList.toggle('is-on', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      vids.forEach((v, k) => { if (k !== i) v.pause(); });
+      play(i);
+    };
+    const tick = () => {
+      const r = sec.getBoundingClientRect(), total = r.height - innerHeight;
+      const inside = r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.45;
+      if (!inside) { if (on) { on = false; vids.forEach(v => v.pause()); cur = -1; } return; }
+      on = true;
+      const pr = Math.min(0.999, Math.max(0, -r.top / total));
+      set(Math.floor(pr * scenes.length));
+    };
+    addEventListener('scroll', tick, { passive: true });
+    addEventListener('resize', tick);
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vids.forEach(v => { v.preload = 'auto'; }); io.disconnect(); } }, { rootMargin: '100% 0px' });
+      io.observe(sec);
+    }
+    dots.forEach((d, k) => d.addEventListener('click', () => {
+      const total = sec.offsetHeight - innerHeight, y = sec.getBoundingClientRect().top + scrollY + total * (k + 0.5) / scenes.length;
+      if (k === cur) play(k);
+      lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' });
+    }));
+    tick();
+  })();
+
   if (form) claimForm();
 
   function claimForm() {
