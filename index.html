@@ -21,14 +21,14 @@
 <link rel="preload" href="assets/fonts/frank-he.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/assistant-he.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,q){d.classList.add('js');q=new URLSearchParams(location.search).get('motion');if(q==='on'||(q!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('motion');if(d.classList.contains('motion')){try{if(!sessionStorage.getItem('ldy-intro'))d.classList.add('intro-on')}catch(e){}}})(document.documentElement)</script>
-<link rel="stylesheet" href="assets/site.css?v=6">
+<link rel="stylesheet" href="assets/site.css?v=7">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"LDY בית לתביעות רכב","alternateName":"LDY Vehicle Claims","description":"בית לתביעות רכב והחזרים מחברות הביטוח. ליווי אישי מרגע התאונה ועד קבלת התשלום.","url":"https://ldy.co.il/","telephone":"+972533902747","email":"support@ldy.co.il","image":"https://ldyclaims-lang.github.io/assets/img/og.png","logo":"https://ldyclaims-lang.github.io/ldy-logo.png","areaServed":{"@type":"Country","name":"IL"},"knowsLanguage":"he"}
 </script>
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/vendor/lenis.min.js"></script>
-<script defer src="assets/site.js?v=6"></script>
+<script defer src="assets/site.js?v=7"></script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן הראשי</a>
@@ -251,6 +251,96 @@
 </div>
 </section>
 
+<section class="sec claim" id="claim" aria-labelledby="claim-title">
+<div class="wrap claim__grid">
+<div class="claim__side">
+<h2 id="claim-title" data-split>טופס תביעת רכב</h2>
+<p>הכניסו את כל הפרטים ושלחו לנו להמשך טיפול בתביעת הרכב. בסיום עוברים לחתימה על ייפוי כוח.</p>
+<p class="claim__help">מתלבטים אם לפתוח תביעה? אפשר לפנות לצוות לשאלה או לייעוץ ראשוני ללא תשלום.</p>
+<a class="tel-xl" href="tel:+972533902747"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><bdi dir="ltr">053-390-2747</bdi></a>
+<div class="dana-card">
+<picture><source srcset="assets/img/dana.avif" type="image/avif"><source srcset="assets/img/dana.webp" type="image/webp"><img src="assets/img/dana.jpg" alt="דנה מ־LDY יושבת ליד שולחן" width="360" height="400" loading="lazy"></picture>
+<p><strong>דנה מ־LDY</strong><span>מלווה אתכם בכל שלב</span></p>
+</div>
+<a class="lnk" href="https://ldy.co.il/">להגשת תביעה באתר הפעיל של LDY</a>
+</div>
+
+<div class="panel">
+<div class="prog" aria-hidden="true"><i id="prog-fill"></i></div>
+<ol class="prog__steps" id="prog-steps" aria-label="שלבי הטופס">
+<li aria-current="step"><span>1</span>פרטי קשר</li><li><span>2</span>פרטי האירוע</li><li><span>3</span>צד ג׳ ומצב הרכב</li><li><span>4</span>אישור וייפוי כוח</li>
+</ol>
+<p class="draft" id="draft" hidden><span>שחזרנו את הפרטים שמילאתם קודם. קבצים צריך לצרף מחדש.</span><button type="button" id="draft-clear">התחלה מחדש</button></p>
+<noscript><style>#claim-form,.prog,.prog__steps{display:none}</style><p class="form-alert">הטופס צריך JavaScript כדי לעבוד. אפשר להתקשר אלינו: <a href="tel:+972533902747" dir="ltr">053-390-2747</a>, או למלא את <a href="https://ldy.co.il/">הטופס באתר הפעיל של LDY</a>.</p></noscript>
+<form id="claim-form" novalidate autocomplete="on">
+<p class="form-alert" id="form-alert" role="alert" aria-live="assertive" tabindex="-1" hidden></p>
+
+<fieldset class="fs" data-step="0">
+<legend tabindex="-1">פרטי קשר וביטוח</legend>
+<div class="grid">
+<div class="f"><label for="f-fname">שם פרטי</label><input id="f-fname" name="fname" autocomplete="given-name" required></div>
+<div class="f"><label for="f-lname">שם משפחה</label><input id="f-lname" name="lname" autocomplete="family-name" required></div>
+<div class="f"><label for="f-phone">טלפון נייד</label><input id="f-phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="050-000-0000" minlength="9" maxlength="17" required></div>
+<div class="f"><label for="f-email">אימייל <span class="opt">רשות</span></label><input id="f-email" name="email" type="email" dir="ltr" autocomplete="email"></div>
+<div class="f f--full"><label for="f-source">איך הגעת אלינו? <span class="opt">רשות</span></label><input id="f-source" name="source"></div>
+<fieldset class="f f--full seg" data-required><legend>היכן אני מבוטח?</legend>
+<div class="seg__opts"><label><input type="radio" name="insured" value="insured" data-shows="insurer"><span>חברת ביטוח</span></label><label><input type="radio" name="insured" value="uninsured"><span>אני לא מבוטח/ת</span></label></div></fieldset>
+<div class="f f--full" data-cond="insurer" hidden><label for="f-insurer">שם חברת הביטוח</label><input id="f-insurer" name="insurer" required></div>
+</div>
+</fieldset>
+
+<fieldset class="fs" data-step="1" hidden disabled>
+<legend tabindex="-1">פרטי האירוע</legend>
+<div class="grid">
+<div class="f f--full up"><label for="f-license">צילום רישיון רכב <span class="opt">רשות</span></label><div class="up__box"><input id="f-license" name="license" type="file" accept="image/*,.pdf" multiple data-limit="2" aria-describedby="f-license-h"><span>בחירת קבצים</span></div><p class="hint" id="f-license-h">צד קדמי ואחורי. עד 2 קבצים, תמונה או PDF</p><ul class="up__list"></ul></div>
+<div class="f f--full"><label for="f-desc">תיאור האירוע / מה קרה</label><textarea id="f-desc" name="description" rows="4" placeholder="ספרו לנו בקצרה מה קרה באירוע" required></textarea></div>
+<div class="f"><label for="f-date">תאריך האירוע</label><input id="f-date" name="date" type="date" required></div>
+<div class="f"><label for="f-time">שעת האירוע</label><input id="f-time" name="time" type="time" required></div>
+<fieldset class="f f--full seg"><legend>היה נהג ברכב בעת האירוע? <span class="opt">רשות</span></legend>
+<div class="seg__opts"><label><input type="radio" name="driver" value="yes" data-shows="driver"><span>כן</span></label><label><input type="radio" name="driver" value="no"><span>לא</span></label></div></fieldset>
+<div class="f f--full up" data-cond="driver" hidden><label for="f-dlicense">צילום רישיון נהג <span class="opt">רשות</span></label><div class="up__box"><input id="f-dlicense" name="driver_license" type="file" accept="image/*,.pdf" multiple data-limit="2" aria-describedby="f-dlicense-h"><span>בחירת קבצים</span></div><p class="hint" id="f-dlicense-h">נא לצרף רישיון נהיגה משני הצדדים. עד 2 קבצים</p><ul class="up__list"></ul></div>
+<div class="f f--full"><label for="f-address">כתובת מלאה של מקום האירוע <span class="opt">רשות</span></label><input id="f-address" name="address" placeholder="רחוב ועיר" autocomplete="off"></div>
+<div class="f f--full up"><label for="f-photos">תמונות ממקום האירוע <span class="opt">רשות</span></label><div class="up__box"><input id="f-photos" name="photos" type="file" accept="image/*" multiple data-limit="3" aria-describedby="f-photos-h"><span>בחירת תמונות</span></div><p class="hint" id="f-photos-h">עד 3 תמונות</p><ul class="up__list"></ul></div>
+</div>
+</fieldset>
+
+<fieldset class="fs" data-step="2" hidden disabled>
+<legend tabindex="-1">צד ג׳ ומצב הרכב</legend>
+<div class="grid">
+<fieldset class="f f--full seg" data-required><legend>האם זוהי תביעת צד ג׳?</legend>
+<div class="seg__opts"><label><input type="radio" name="thirdparty" value="yes" data-shows="third"><span>כן</span></label><label><input type="radio" name="thirdparty" value="no"><span>לא</span></label></div></fieldset>
+<div class="f f--full up" data-cond="third" hidden><label for="f-tlicense">צילום רישיון רכב צד ג׳ <span class="opt">רשות</span></label><div class="up__box"><input id="f-tlicense" name="third_license" type="file" accept="image/*,.pdf" multiple data-limit="2" aria-describedby="f-tlicense-h"><span>בחירת קבצים</span></div><p class="hint" id="f-tlicense-h">עד 2 קבצים</p><ul class="up__list"></ul></div>
+<div class="f f--full" data-cond="third" hidden><label for="f-plate">מספר רכב פוגע <span class="opt">רשות</span></label><input id="f-plate" name="offender_plate" inputmode="numeric" dir="ltr"></div>
+<fieldset class="f f--full seg" data-required><legend>האם הרכב תוקן?</legend>
+<div class="seg__opts"><label><input type="radio" name="repaired" value="yes" data-shows="fixed"><span>כן</span></label><label><input type="radio" name="repaired" value="no" data-shows="unfixed"><span>לא</span></label></div></fieldset>
+<div class="f" data-cond="fixed" hidden><label for="f-garage">שם המוסך <span class="opt">רשות</span></label><input id="f-garage" name="garage"></div>
+<div class="f" data-cond="fixed" hidden><label for="f-assessor">שם השמאי <span class="opt">רשות</span></label><input id="f-assessor" name="assessor"></div>
+<fieldset class="f f--full seg seg--check" data-cond="unfixed" hidden><legend>אני צריך/ה: <span class="opt">רשות</span></legend>
+<div class="seg__opts"><label><input type="checkbox" name="need" value="global"><span>דוח גלובאלי</span></label><label><input type="checkbox" name="need" value="total"><span>טוטאלוס</span></label></div></fieldset>
+<div class="f f--full" data-cond="unfixed" hidden><label for="f-assessor2">שם השמאי <span class="opt">רשות</span></label><input id="f-assessor2" name="assessor_unfixed"></div>
+</div>
+</fieldset>
+
+<fieldset class="fs" data-step="3" hidden disabled>
+<legend tabindex="-1">אישור ומעבר לייפוי כוח</legend>
+<dl class="sum" id="sum"></dl>
+<div class="poa">
+<p>לאחר השליחה תועברו לייפוי כוח לחתימה דיגיטלית, שמאשר ל־LDY להתחיל לטפל בפנייתכם.</p>
+<p>בלי חתימה על ייפוי הכוח לא ניתן לטפל מול הגורמים הרלוונטיים בשמכם. אפשר לחתום גם אחרי שיחה טלפונית עם נציג השירות של LDY.</p>
+</div>
+<div class="f consent"><label><input type="checkbox" name="consent" id="f-consent" required><span>אני מאשר/ת שליחת מסמכים ופרטים שיישמרו במאגר המידע של LDY לשם טיפול בתביעת הרכב שלי. <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></span></label></div>
+</fieldset>
+
+<div class="form-actions">
+<button type="button" class="btn btn--ghost" id="claim-back" hidden>חזרה</button>
+<button type="submit" class="btn btn--gold" id="claim-next" data-magnetic><span>המשך לפרטי האירוע</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+</div>
+<p class="saved" id="saved" aria-live="polite"></p>
+</form>
+</div>
+</div>
+</section>
+
 <section class="sec journey" id="journey" aria-labelledby="journey-title">
 <div class="wrap journey__grid">
 <header class="sec__head">
@@ -354,95 +444,7 @@
 </div>
 </section>
 
-<section class="sec claim" id="claim" aria-labelledby="claim-title">
-<div class="wrap claim__grid">
-<div class="claim__side">
-<h2 id="claim-title" data-split>טופס תביעת רכב</h2>
-<p>ממלאים את פרטי הקשר והאירוע, מצרפים מסמכים וממשיכים לייפוי כוח.</p>
-<p class="claim__help">מתלבטים אם לפתוח תביעה? אפשר לפנות לצוות לשאלה או לייעוץ ראשוני ללא תשלום.</p>
-<a class="tel-xl" href="tel:+972533902747"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><bdi dir="ltr">053-390-2747</bdi></a>
-<div class="dana-card">
-<picture><source srcset="assets/img/dana.avif" type="image/avif"><source srcset="assets/img/dana.webp" type="image/webp"><img src="assets/img/dana.jpg" alt="דנה מ־LDY יושבת ליד שולחן" width="360" height="400" loading="lazy"></picture>
-<p><strong>דנה מ־LDY</strong><span>מלווה אתכם בכל שלב</span></p>
-</div>
-<a class="lnk" href="https://ldy.co.il/">להגשת תביעה באתר הפעיל של LDY</a>
-</div>
 
-<div class="panel">
-<div class="prog" aria-hidden="true"><i id="prog-fill"></i></div>
-<ol class="prog__steps" id="prog-steps" aria-label="שלבי הטופס">
-<li aria-current="step"><span>1</span>פרטי קשר</li><li><span>2</span>פרטי האירוע</li><li><span>3</span>מסמכים ורכב</li><li><span>4</span>ייפוי כוח</li>
-</ol>
-<p class="draft" id="draft" hidden><span>שחזרנו את הפרטים שמילאתם קודם. קבצים צריך לצרף מחדש.</span><button type="button" id="draft-clear">התחלה מחדש</button></p>
-<noscript><style>#claim-form,.prog,.prog__steps{display:none}</style><p class="form-alert">הטופס צריך JavaScript כדי לעבוד. אפשר להתקשר אלינו: <a href="tel:+972533902747" dir="ltr">053-390-2747</a>, או למלא את <a href="https://ldy.co.il/">הטופס באתר הפעיל של LDY</a>.</p></noscript>
-<form id="claim-form" novalidate autocomplete="on">
-<p class="form-alert" id="form-alert" role="alert" aria-live="assertive" tabindex="-1" hidden></p>
-
-<fieldset class="fs" data-step="0">
-<legend tabindex="-1">פרטי קשר וביטוח</legend>
-<div class="grid">
-<div class="f"><label for="f-fname">שם פרטי</label><input id="f-fname" name="fname" autocomplete="given-name" required></div>
-<div class="f"><label for="f-lname">שם משפחה</label><input id="f-lname" name="lname" autocomplete="family-name" required></div>
-<div class="f"><label for="f-phone">טלפון נייד</label><input id="f-phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="050-000-0000" minlength="9" maxlength="17" required></div>
-<div class="f"><label for="f-email">אימייל <span class="opt">רשות</span></label><input id="f-email" name="email" type="email" dir="ltr" autocomplete="email"></div>
-<div class="f f--full"><label for="f-source">איך הגעת אלינו? <span class="opt">רשות</span></label><input id="f-source" name="source"></div>
-<fieldset class="f f--full seg" data-required><legend>היכן אני מבוטח?</legend>
-<div class="seg__opts"><label><input type="radio" name="insured" value="insured" data-shows="insurer"><span>חברת ביטוח</span></label><label><input type="radio" name="insured" value="uninsured"><span>אני לא מבוטח/ת</span></label></div></fieldset>
-<div class="f f--full" data-cond="insurer" hidden><label for="f-insurer">שם חברת הביטוח</label><input id="f-insurer" name="insurer" required></div>
-</div>
-</fieldset>
-
-<fieldset class="fs" data-step="1" hidden disabled>
-<legend tabindex="-1">פרטי האירוע</legend>
-<div class="grid">
-<div class="f f--full"><label for="f-desc">תיאור האירוע</label><textarea id="f-desc" name="description" rows="4" placeholder="ספרו בקצרה מה קרה" required></textarea></div>
-<div class="f"><label for="f-date">תאריך האירוע</label><input id="f-date" name="date" type="date" required></div>
-<div class="f"><label for="f-time">שעת האירוע</label><input id="f-time" name="time" type="time" required></div>
-<div class="f f--full"><label for="f-address">כתובת מלאה של מקום האירוע <span class="opt">רשות</span></label><input id="f-address" name="address" placeholder="רחוב, מספר ועיר" autocomplete="off"></div>
-<fieldset class="f seg"><legend>האם היה נהג ברכב? <span class="opt">רשות</span></legend>
-<div class="seg__opts"><label><input type="radio" name="driver" value="yes" data-shows="driver"><span>כן</span></label><label><input type="radio" name="driver" value="no"><span>לא</span></label></div></fieldset>
-<fieldset class="f seg" data-required><legend>האם זו תביעת צד ג׳?</legend>
-<div class="seg__opts"><label><input type="radio" name="thirdparty" value="yes" data-shows="third"><span>כן</span></label><label><input type="radio" name="thirdparty" value="no"><span>לא</span></label></div></fieldset>
-<div class="f f--full" data-cond="third" hidden><label for="f-plate">מספר הרכב הפוגע <span class="opt">רשות</span></label><input id="f-plate" name="offender_plate" inputmode="numeric" dir="ltr"></div>
-</div>
-</fieldset>
-
-<fieldset class="fs" data-step="2" hidden disabled>
-<legend tabindex="-1">מסמכים וסטטוס הרכב</legend>
-<div class="grid">
-<div class="f up"><label for="f-license">צילום רישיון רכב <span class="opt">רשות</span></label><div class="up__box"><input id="f-license" name="license" type="file" accept="image/*,.pdf" multiple data-limit="2" aria-describedby="f-license-h"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span>בחירת קבצים</span></div><p class="hint" id="f-license-h">עד 2 קבצים, תמונה או PDF</p><ul class="up__list"></ul></div>
-<div class="f up"><label for="f-photos">תמונות ממקום האירוע <span class="opt">רשות</span></label><div class="up__box"><input id="f-photos" name="photos" type="file" accept="image/*" multiple data-limit="3" aria-describedby="f-photos-h"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span>בחירת תמונות</span></div><p class="hint" id="f-photos-h">עד 3 תמונות</p><ul class="up__list"></ul></div>
-<div class="f up" data-cond="driver" hidden><label for="f-dlicense">צילום רישיון נהיגה <span class="opt">רשות</span></label><div class="up__box"><input id="f-dlicense" name="driver_license" type="file" accept="image/*,.pdf" multiple data-limit="2" aria-describedby="f-dlicense-h"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span>בחירת קבצים</span></div><p class="hint" id="f-dlicense-h">שני הצדדים של הרישיון, עד 2 קבצים</p><ul class="up__list"></ul></div>
-<div class="f up" data-cond="third" hidden><label for="f-tlicense">צילום רישיון רכב צד ג׳ <span class="opt">רשות</span></label><div class="up__box"><input id="f-tlicense" name="third_license" type="file" accept="image/*,.pdf" multiple data-limit="2" aria-describedby="f-tlicense-h"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg><span>בחירת קבצים</span></div><p class="hint" id="f-tlicense-h">עד 2 קבצים</p><ul class="up__list"></ul></div>
-<fieldset class="f f--full seg" data-required><legend>האם הרכב תוקן?</legend>
-<div class="seg__opts"><label><input type="radio" name="repaired" value="yes" data-shows="fixed"><span>כן</span></label><label><input type="radio" name="repaired" value="no" data-shows="unfixed"><span>לא</span></label></div></fieldset>
-<div class="f" data-cond="fixed" hidden><label for="f-garage">שם המוסך <span class="opt">רשות</span></label><input id="f-garage" name="garage"></div>
-<div class="f" data-cond="fixed" hidden><label for="f-assessor">שם השמאי <span class="opt">רשות</span></label><input id="f-assessor" name="assessor"></div>
-<fieldset class="f seg seg--check" data-cond="unfixed" hidden><legend>אני צריך/ה <span class="opt">רשות</span></legend>
-<div class="seg__opts"><label><input type="checkbox" name="need" value="global"><span>דוח גלובאלי</span></label><label><input type="checkbox" name="need" value="total"><span>טוטאלוס (אובדן גמור)</span></label></div></fieldset>
-<div class="f" data-cond="unfixed" hidden><label for="f-assessor2">שם השמאי <span class="opt">רשות</span></label><input id="f-assessor2" name="assessor_unfixed"></div>
-</div>
-</fieldset>
-
-<fieldset class="fs" data-step="3" hidden disabled>
-<legend tabindex="-1">אישור ומעבר לייפוי כוח</legend>
-<dl class="sum" id="sum"></dl>
-<div class="poa">
-<p>לאחר השליחה תועברו לייפוי כוח לחתימה דיגיטלית, שמאשר ל־LDY להתחיל לטפל בפנייתכם.</p>
-<p>בלי חתימה על ייפוי הכוח לא ניתן לטפל מול הגורמים הרלוונטיים בשמכם. אפשר לחתום גם אחרי שיחה טלפונית עם נציג השירות של LDY.</p>
-</div>
-<div class="f consent"><label><input type="checkbox" name="consent" id="f-consent" required><span>אני מאשר/ת שליחת מסמכים ופרטים שיישמרו במאגר המידע של LDY לשם טיפול בתביעת הרכב שלי. <a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></span></label></div>
-</fieldset>
-
-<div class="form-actions">
-<button type="button" class="btn btn--ghost" id="claim-back" hidden>חזרה</button>
-<button type="submit" class="btn btn--gold" id="claim-next" data-magnetic><span>המשך לפרטי האירוע</span><svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-</div>
-<p class="saved" id="saved" aria-live="polite"></p>
-</form>
-</div>
-</div>
-</section>
 
 <section class="sec faq" id="questions" aria-labelledby="faq-title">
 <div class="wrap faq__grid">
