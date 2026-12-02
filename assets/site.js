@@ -652,7 +652,7 @@
     const go = i => {
       const prev = cur, v = vids[i];
       cur = i; handing = false; mark(i);
-      if (v) { try { v.currentTime = 0; } catch (e) {} if (can()) { const pr = v.play(); if (pr) pr.catch(() => {}); } }
+      if (v) { try { v.currentTime = 0; v.playbackRate = [1.4, 1.2, 1.05][i] || 1; } catch (e) {} if (can()) { const pr = v.play(); if (pr) pr.catch(() => {}); } }
       if (prev !== i) setTimeout(() => { const o = vids[prev]; if (o && cur !== prev) o.pause(); }, 1000);
     };
     const tick = () => {
@@ -992,4 +992,21 @@
       f.style.setProperty('--mx', ((e.clientX / innerWidth - .5) * 14).toFixed(1) + 'px');
       f.style.setProperty('--my', ((e.clientY / innerHeight - .5) * 8).toFixed(1) + 'px'); });
   }, { passive: true });
+})();
+
+/* the transfer counts up when it lands */
+(function () {
+  var b = document.getElementById('bank'); if (!b || !window.MutationObserver) return;
+  var s = b.querySelector('strong'); if (!s) return;
+  var end = 40000, raf = 0;
+  new MutationObserver(function () {
+    cancelAnimationFrame(raf);
+    if (!b.classList.contains('is-on') || !document.documentElement.classList.contains('motion')) { s.textContent = '₪40,000'; return; }
+    var t0 = performance.now();
+    (function step(t) {
+      var k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3);
+      s.textContent = '₪' + Math.round(end * e).toLocaleString('en-US');
+      if (k < 1) raf = requestAnimationFrame(step);
+    })(t0);
+  }).observe(b, { attributes: true, attributeFilter: ['class'] });
 })();
