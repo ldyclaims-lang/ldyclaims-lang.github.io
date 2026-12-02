@@ -629,7 +629,10 @@
   // ---------- the film: three push-in shots, one per scroll step ----------
   (function reel() {
     const sec = $('#story');
-    if (!sec || !motion) return;
+    if (!sec) return;
+    const posters = () => $$('video[data-poster]', sec).forEach(v => { v.poster = v.dataset.poster; delete v.dataset.poster; });
+    if ('IntersectionObserver' in window) { const pio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { posters(); pio.disconnect(); } }, { rootMargin: '100% 0px' }); pio.observe(sec); } else posters();
+    if (!motion) return;
     const scenes = $$('.reel__scene', sec), vids = scenes.map(x => $('video', x)), dots = $$('.reel__dot', sec);
     sec.classList.add('reel--live');
     vids.forEach(v => { v.removeAttribute('controls'); v.muted = true; });
