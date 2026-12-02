@@ -627,9 +627,9 @@
   const form = $('#claim-form');
 
   // ---------- the film: three push-in shots, one per scroll step ----------
-  /* one film behind the whole page: scroll position is the playhead */
+  /* one film behind the whole page: it plays by itself, the scene follows where you are */
   (function film() {
-    const host = $('#bgf'), wins = $$('.win');
+    const host = $('#bgf'), wins = $$('.win'), btn = $('#bgf-toggle');
     if (!host || !wins.length) return;
     const k = matchMedia('(max-width:760px)').matches ? 'fm' : 'fd';
     const scenes = [$('.bgf__s', host)];
@@ -638,46 +638,66 @@
       const im = new Image(); im.alt = ''; im.decoding = 'async'; im.dataset.src = 'assets/film/' + k + (i + 1) + '.webp';
       d.appendChild(im); host.appendChild(d); scenes.push(d);
     }
-    const vids = [], asked = [];
+    let paused = false;
+    try { paused = localStorage.getItem('ldy-film') === 'off'; } catch (e) {}
+    const vids = [], asked = [], timers = [];
+    let cur = 0;
+    const play = i => {
+      const v = vids[i];
+      if (!v || paused || document.hidden || i !== cur) return;
+      const pr = v.play(); if (pr) pr.catch(() => {});
+    };
     const want = i => {
       if (i < 0 || i >= scenes.length || asked[i]) return;
       asked[i] = true;
       const im = $('img[data-src]', scenes[i]); if (im) { im.src = im.dataset.src; delete im.dataset.src; }
-      if (!motion) return;
       const v = document.createElement('video');
-      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.tabIndex = -1;
-      v.addEventListener('loadeddata', () => { v.classList.add('is-ready'); kick(); }, { once: true });
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.tabIndex = -1; v.disablePictureInPicture = true;
+      v.addEventListener('loadeddata', () => { v.classList.add('is-ready'); play(i); }, { once: true });
+      /* soft loop: hold the last frame, dissolve to the still, start again */
+      v.addEventListener('ended', () => {
+        timers[i] = setTimeout(() => {
+          v.classList.remove('is-ready');
+          timers[i] = setTimeout(() => { try { v.currentTime = 0; } catch (e) {} v.classList.add('is-ready'); play(i); }, 700);
+        }, 2600);
+      });
       fetch('assets/film/' + k + (i + 1) + '.mp4').then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); scenes[i].appendChild(v); vids[i] = v; }).catch(() => {});
     };
-    let cur = 0, shown = [0, 0, 0], goal = [0, 0, 0], raf = 0;
     const measure = () => {
       const y = scrollY, vh = innerHeight;
       let act = 0;
-      wins.forEach((w, i) => {
-        const r = w.getBoundingClientRect(), top = r.top + y;
-        const a = i ? top - vh : 0, b = top + r.height;
-        if (i && y >= a - vh * 0.35) act = i;
-        goal[i] = Math.min(1, Math.max(0, (y - a) / (b - a)));
-      });
-      if (act !== cur) { cur = act; scenes.forEach((s, i) => s.classList.toggle('is-on', i === act)); }
+      wins.forEach((w, i) => { if (i && y >= w.getBoundingClientRect().top + y - vh * 1.35) act = i; });
+      if (act !== cur) {
+        const old = vids[cur]; if (old) old.pause();
+        cur = act;
+        scenes.forEach((s, i) => s.classList.toggle('is-on', i === act));
+        const v = vids[cur];
+        if (v) { clearTimeout(timers[cur]); if (v.ended || v.currentTime > v.duration - 0.2) { try { v.currentTime = 0; } catch (e) {} } v.classList.add('is-ready'); play(cur); }
+      }
       want(act); if (y > 40) want(act + 1);
     };
-    const frame = () => {
-      raf = 0;
-      const v = vids[cur];
-      if (!v || !v.duration) return;
-      const t = goal[cur] * (v.duration - 0.06), d = t - shown[cur];
-      if (Math.abs(d) < 0.012) return;
-      if (!v.seeking) { shown[cur] += d * 0.16; try { v.currentTime = shown[cur]; } catch (e) {} }
-      raf = requestAnimationFrame(frame);
-    };
-    function kick() { if (motion && !raf) raf = requestAnimationFrame(frame); }
     let q = false;
-    const onScroll = () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; measure(); kick(); }); };
+    const onScroll = () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; measure(); }); };
     addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', onScroll);
+    document.addEventListener('visibilitychange', () => { const v = vids[cur]; if (!v) return; if (document.hidden) v.pause(); else play(cur); });
+    if (btn) {
+      const paint = () => { btn.classList.toggle('is-paused', paused); $('.sr', btn).textContent = paused ? 'הפעלת הסרטון' : 'השהיית הסרטון'; };
+      btn.hidden = false; paint();
+      btn.addEventListener('click', () => {
+        paused = !paused;
+        try { localStorage.setItem('ldy-film', paused ? 'off' : 'on'); } catch (e) {}
+        paint();
+        const v = vids[cur]; if (!v) return;
+        if (paused) v.pause(); else play(cur);
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.35 });
+      $$('.win__card').forEach(c => io.observe(c));
+    } else $$('.win__card').forEach(c => c.classList.add('is-in'));
     measure();
-    const start = () => setTimeout(() => { want(0); measure(); }, 600);
+    const start = () => setTimeout(() => { want(0); measure(); }, 500);
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
   })();
 

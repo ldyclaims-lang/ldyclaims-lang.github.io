@@ -6,7 +6,7 @@
 <title>LDY | בית לתביעות רכב והחזרים מחברות הביטוח</title>
 <meta name="description" content="עברתם תאונה? דנה וצוות LDY מרכזים את המסמכים, מדברים ישירות עם חברת הביטוח ומלווים אתכם עד קבלת התשלום. ייעוץ ראשוני ללא תשלום: 053-390-2747.">
 <link rel="canonical" href="https://ldyclaims-lang.github.io/">
-<meta name="theme-color" content="#FBF6EF">
+<meta name="theme-color" content="#14100E">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="LDY בית לתביעות רכב">
@@ -21,14 +21,14 @@
 <link rel="preload" href="assets/fonts/frank-he.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/assistant-he.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,q){d.classList.add('js');q=new URLSearchParams(location.search).get('motion');if(q==='on'||(q!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('motion');if(d.classList.contains('motion')){try{if(!sessionStorage.getItem('ldy-intro'))d.classList.add('intro-on')}catch(e){}}})(document.documentElement)</script>
-<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="assets/site.css?v=13">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"LDY בית לתביעות רכב","alternateName":"LDY Vehicle Claims","description":"בית לתביעות רכב והחזרים מחברות הביטוח. ליווי אישי מרגע התאונה ועד קבלת התשלום.","url":"https://ldy.co.il/","telephone":"+972533902747","email":"support@ldy.co.il","image":"https://ldyclaims-lang.github.io/assets/img/og.png","logo":"https://ldyclaims-lang.github.io/ldy-logo.png","areaServed":{"@type":"Country","name":"IL"},"knowsLanguage":"he"}
 </script>
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/vendor/lenis.min.js"></script>
-<script defer src="assets/site.js?v=12"></script>
+<script defer src="assets/site.js?v=13"></script>
 <link rel="preload" as="image" href="assets/film/fm1.webp" media="(max-width:760px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/film/fd1.webp" media="(min-width:761px)" fetchpriority="high">
 </head>
@@ -36,9 +36,9 @@
 <a class="skip" href="#main">דילוג לתוכן הראשי</a>
 <div class="intro" id="intro" aria-hidden="true">
 <svg class="intro__curtain" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="intro__fill" d="M0 0H100V100Q50 100 0 100Z"/><path class="intro__edge" d="M0 100Q50 100 100 100"/></svg>
-<div class="intro__logo"><img class="intro__img" src="assets/img/ldy-logo-full.webp" width="532" height="411" alt=""><span class="intro__shine"></span></div>
+<div class="intro__logo"><img class="intro__img" src="assets/img/ldy-gold.webp" width="332" height="385" alt=""><span class="intro__shine"></span></div>
 </div>
-<div class="wipe" id="wipe" aria-hidden="true"><svg class="wipe__curtain" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="wipe__fill" d="M0 100V100Q50 100 100 100V100Z"/><path class="wipe__edge" d="M0 100Q50 100 100 100"/></svg><img class="wipe__logo" src="assets/img/ldy-logo-full.webp" width="532" height="411" alt="" loading="lazy"></div>
+<div class="wipe" id="wipe" aria-hidden="true"><svg class="wipe__curtain" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="wipe__fill" d="M0 100V100Q50 100 100 100V100Z"/><path class="wipe__edge" d="M0 100Q50 100 100 100"/></svg><img class="wipe__logo" src="assets/img/ldy-gold.webp" width="332" height="385" alt="" loading="lazy"></div>
 
 <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
 <defs>
@@ -75,7 +75,7 @@
 
 <header class="hdr" id="hdr">
 <div class="wrap hdr__in">
-<a class="logo" href="#top" aria-label="LDY, לראש העמוד"><img class="logo__img" src="assets/img/ldy-logo-full.webp" width="532" height="411" alt=""><span class="logo__mark">LDY</span><span class="logo__sub">בית לתביעות רכב</span></a>
+<a class="logo" href="#top" aria-label="LDY, לראש העמוד"><img class="logo__img" src="assets/img/ldy-mark.webp" width="322" height="189" alt=""><span class="logo__mark">LDY</span><span class="logo__sub">בית לתביעות רכב</span></a>
 <nav class="nav" id="nav" aria-label="ניווט ראשי">
 <a href="#journey">מסלול התביעה</a>
 <a href="#services">השירותים שלנו</a>
@@ -93,6 +93,7 @@
 <div class="bgf" id="bgf" aria-hidden="true">
 <picture class="bgf__s is-on"><source media="(max-width:760px)" srcset="assets/film/fm1.webp"><img src="assets/film/fd1.webp" alt="" width="1280" height="720" fetchpriority="high" decoding="async"></picture>
 </div>
+<button type="button" class="bgf-toggle" id="bgf-toggle" hidden><span class="sr">השהיית הסרטון</span></button>
 <main id="main">
 <section class="hero" id="top" aria-labelledby="hero-title">
 <div class="wrap hero__grid">
@@ -111,7 +112,7 @@
 
 <div class="hero__form" id="claim">
 <div class="panel glass">
-<div class="panel__top"><h2 class="panel__title" id="claim-title">פתיחת תביעת רכב</h2><p class="prog__count" id="prog-count">שלב 1 מתוך 7</p></div>
+<div class="panel__top"><h2 class="panel__title" id="claim-title">פתיחת תביעת רכב</h2><p class="prog__count" id="prog-count">שלב 1 מתוך 5</p></div>
 <div class="prog" aria-hidden="true"><i id="prog-fill"></i></div>
 <p class="draft" id="draft" hidden><span>שחזרנו את הפרטים שמילאתם קודם. קבצים צריך לצרף מחדש.</span><button type="button" id="draft-clear">התחלה מחדש</button></p>
 <noscript><style>#claim-form,.prog,.prog__count{display:none}</style><p class="form-alert">הטופס צריך JavaScript כדי לעבוד. אפשר להתקשר אלינו: <a href="tel:+972533902747" dir="ltr">053-390-2747</a>, או למלא את <a href="https://ldy.co.il/">הטופס באתר הפעיל של LDY</a>.</p></noscript>
@@ -120,18 +121,12 @@
 
 <fieldset class="fs" data-step="0">
 <legend tabindex="-1">נתחיל בפרטים שלך</legend>
-<p class="fs__lead">כמה שאלות קצרות, ואנחנו ממשיכים מכאן.</p>
+<p class="fs__lead">מי אתם, איך חוזרים אליכם ואיפה אתם מבוטחים.</p>
 <div class="grid">
 <div class="f"><label for="f-fname">שם פרטי</label><input id="f-fname" name="fname" autocomplete="given-name" required></div>
 <div class="f"><label for="f-lname">שם משפחה</label><input id="f-lname" name="lname" autocomplete="family-name" required></div>
-<div class="f f--full"><label for="f-phone">טלפון נייד</label><input id="f-phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="050-000-0000" minlength="9" maxlength="17" required></div>
-</div>
-</fieldset>
-
-<fieldset class="fs" data-step="1" hidden disabled>
-<legend tabindex="-1">איך חוזרים אליך, ואיפה הביטוח?</legend>
-<div class="grid">
-<div class="f f--full"><label for="f-email">אימייל <span class="opt">רשות</span></label><input id="f-email" name="email" type="email" dir="ltr" autocomplete="email"></div>
+<div class="f"><label for="f-phone">טלפון נייד</label><input id="f-phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="050-000-0000" minlength="9" maxlength="17" required></div>
+<div class="f"><label for="f-email">אימייל <span class="opt">רשות</span></label><input id="f-email" name="email" type="email" dir="ltr" autocomplete="email"></div>
 <div class="f f--full"><label for="f-source">איך הגעת אלינו? <span class="opt">רשות</span></label><input id="f-source" name="source"></div>
 <fieldset class="f f--full seg" data-required><legend>היכן אני מבוטח?</legend>
 <div class="seg__opts"><label><input type="radio" name="insured" value="insured" data-shows="insurer"><span>חברת ביטוח</span></label><label><input type="radio" name="insured" value="uninsured"><span>אני לא מבוטח/ת</span></label></div></fieldset>
@@ -139,18 +134,12 @@
 </div>
 </fieldset>
 
-<fieldset class="fs" data-step="2" hidden disabled>
-<legend tabindex="-1">מה קרה?</legend>
+<fieldset class="fs" data-step="1" hidden disabled>
+<legend tabindex="-1">מה קרה, ואיפה?</legend>
 <div class="grid">
 <div class="f f--full"><label for="f-desc">תיאור האירוע / מה קרה</label><textarea id="f-desc" name="description" rows="4" placeholder="ספרו לנו בקצרה מה קרה באירוע" required></textarea></div>
 <div class="f"><label for="f-date">תאריך האירוע</label><input id="f-date" name="date" type="date" required></div>
 <div class="f"><label for="f-time">שעת האירוע</label><input id="f-time" name="time" type="time" required></div>
-</div>
-</fieldset>
-
-<fieldset class="fs" data-step="3" hidden disabled>
-<legend tabindex="-1">איפה זה קרה, ומי נהג?</legend>
-<div class="grid">
 <div class="f f--full"><label for="f-address">כתובת מלאה של מקום האירוע <span class="opt">רשות</span></label><input id="f-address" name="address" placeholder="רחוב ועיר" autocomplete="off"></div>
 <fieldset class="f f--full seg"><legend>היה נהג ברכב בעת האירוע? <span class="opt">רשות</span></legend>
 <div class="seg__opts"><label><input type="radio" name="driver" value="yes" data-shows="driver"><span>כן</span></label><label><input type="radio" name="driver" value="no"><span>לא</span></label></div></fieldset>
@@ -158,7 +147,7 @@
 </div>
 </fieldset>
 
-<fieldset class="fs" data-step="4" hidden disabled>
+<fieldset class="fs" data-step="2" hidden disabled>
 <legend tabindex="-1">מסמכים ותמונות</legend>
 <p class="fs__lead">אפשר להמשיך גם בלי לצרף עכשיו.</p>
 <div class="grid">
@@ -167,7 +156,7 @@
 </div>
 </fieldset>
 
-<fieldset class="fs" data-step="5" hidden disabled>
+<fieldset class="fs" data-step="3" hidden disabled>
 <legend tabindex="-1">צד ג׳ ומצב הרכב</legend>
 <div class="grid">
 <fieldset class="f f--full seg" data-required><legend>האם זוהי תביעת צד ג׳?</legend>
@@ -184,7 +173,7 @@
 </div>
 </fieldset>
 
-<fieldset class="fs" data-step="6" hidden disabled>
+<fieldset class="fs" data-step="4" hidden disabled>
 <legend tabindex="-1">בדיקה אחרונה ואישור</legend>
 <dl class="sum" id="sum"></dl>
 <div class="poa">
@@ -374,7 +363,7 @@
 
 <footer class="ftr">
 <div class="wrap ftr__in">
-<div class="ftr__brand"><img class="ftr__logo" src="assets/img/ldy-logo-full.webp" width="532" height="411" alt="הלוגו של LDY, בית תביעות" loading="lazy"><p>הבית שלך לתביעות רכב והחזרים מחברות הביטוח.</p></div>
+<div class="ftr__brand"><img class="ftr__logo" src="assets/img/ldy-gold.webp" width="332" height="385" alt="הלוגו של LDY, בית תביעות" loading="lazy"><p>הבית שלך לתביעות רכב והחזרים מחברות הביטוח.</p></div>
 <nav aria-label="קישורי תחתית"><a href="#services">השירותים שלנו</a><a href="#process">איך זה עובד</a><a href="#claim">טופס תביעת רכב</a><a href="accessibility.html">הצהרת נגישות</a><a href="privacy.html">מדיניות פרטיות</a></nav>
 <div class="ftr__contact"><a href="tel:+972533902747"><bdi dir="ltr">053-390-2747</bdi></a><a href="mailto:support@ldy.co.il"><bdi dir="ltr">support@ldy.co.il</bdi></a></div>
 <p class="ftr__legal">הסכומים המוצגים באתר הם להמחשה בלבד ואינם התחייבות לתוצאה. הסרטון באתר להמחשה ונוצר בבינה מלאכותית. © <span id="year">2026</span> כל הזכויות שמורות ל־LDY.</p>
