@@ -450,7 +450,7 @@
   /* the journey as pinned cinema: scroll position is the playhead */
   function cinema() {
     const sec = $('#journey'), host = $('.journey__stage'), src = $('.film__svg');
-    if (!sec || !host || !src || !gsap || !ST || !motion) return false;
+    if (!sec || !host || !src || !filmSrc || !gsap || !ST || !motion) return false;
     host.innerHTML = filmSrc
       .replace(/id="f-/g, 'id="j-').replace(/#f-/g, '#j-').replace(/id="film-/g, 'id="jfilm-')
       .replace('role="img" aria-labelledby="film-t film-d"', 'aria-hidden="true"');
@@ -830,7 +830,7 @@
       });
       applyConditions();
       draftEl.hidden = false;
-      show(Math.min(Math.max(0, saved.step | 0), 2), false);
+      show(Math.min(Math.max(0, saved.step | 0), panels.length - 2), false);
     }
     function clearDraft() {
       try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
@@ -877,7 +877,8 @@
         if (k === i) s.setAttribute('aria-current', 'step'); else s.removeAttribute('aria-current');
       });
       fill.style.transform = `scaleX(${(i + 1) / panels.length})`;
-      $('span', nextBtn).textContent = labels[i];
+      $('span', nextBtn).textContent = i === panels.length - 1 ? 'שליחה והמשך לייפוי כוח' : i === panels.length - 2 ? 'המשך לאישור' : 'המשך';
+      const pc = $('#prog-count'); if (pc) pc.textContent = 'שלב ' + (i + 1) + ' מתוך ' + panels.length;
       backBtn.hidden = i === 0;
       alertEl.hidden = true;
       if (i === panels.length - 1) summary();
