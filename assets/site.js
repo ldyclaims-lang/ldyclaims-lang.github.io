@@ -627,60 +627,53 @@
   const form = $('#claim-form');
 
   // ---------- the film: three push-in shots, one per scroll step ----------
-  /* one film behind the whole page: it plays by itself, the scene follows where you are */
+  /* one film behind the whole page: accident, Dana, payout, running as one continuous story */
   (function film() {
-    const host = $('#bgf'), wins = $$('.win'), btn = $('#bgf-toggle');
-    if (!host || !wins.length) return;
-    const k = matchMedia('(max-width:760px)').matches ? 'fm' : 'fd';
+    const host = $('#bgf'), btn = $('#bgf-toggle'), bank = $('#bank');
+    if (!host) return;
+    const N = 3, k = matchMedia('(max-width:760px)').matches ? 'fm' : 'fd';
+    const steps = $$('.story__step'), lines = $$('.story__line');
     const scenes = [$('.bgf__s', host)];
-    for (let i = 1; i < wins.length; i++) {
+    for (let i = 1; i < N; i++) {
       const d = document.createElement('div'); d.className = 'bgf__s';
       const im = new Image(); im.alt = ''; im.decoding = 'async'; im.dataset.src = 'assets/film/' + k + (i + 1) + '.webp';
       d.appendChild(im); host.appendChild(d); scenes.push(d);
     }
-    let paused = false;
+    let paused = false, cur = 0, handing = false, raf = 0;
     try { paused = localStorage.getItem('ldy-film') === 'off'; } catch (e) {}
-    const vids = [], asked = [], timers = [];
-    let cur = 0;
-    const play = i => {
-      const v = vids[i];
-      if (!v || paused || document.hidden || i !== cur) return;
-      const pr = v.play(); if (pr) pr.catch(() => {});
+    const vids = [];
+    const can = () => !paused && !document.hidden;
+    const mark = i => {
+      scenes.forEach((s, n) => s.classList.toggle('is-on', n === i));
+      steps.forEach((s, n) => { s.classList.toggle('is-on', n === i); s.classList.toggle('is-done', n < i); if (n !== i) s.style.removeProperty('--p'); });
+      lines.forEach((l, n) => l.classList.toggle('is-on', n === i));
+      if (bank && i !== 2) bank.classList.remove('is-on');
     };
-    const want = i => {
-      if (i < 0 || i >= scenes.length || asked[i]) return;
-      asked[i] = true;
+    const go = i => {
+      const prev = cur, v = vids[i];
+      cur = i; handing = false; mark(i);
+      if (v) { try { v.currentTime = 0; } catch (e) {} if (can()) { const pr = v.play(); if (pr) pr.catch(() => {}); } }
+      if (prev !== i) setTimeout(() => { const o = vids[prev]; if (o && cur !== prev) o.pause(); }, 1000);
+    };
+    const tick = () => {
+      raf = can() ? requestAnimationFrame(tick) : 0;
+      const v = vids[cur];
+      if (!v || !v.duration) return;
+      if (steps[cur]) steps[cur].style.setProperty('--p', Math.min(1, v.currentTime / v.duration).toFixed(3));
+      if (bank) bank.classList.toggle('is-on', cur === 2 && v.currentTime > 1.1);
+      if (!handing && v.currentTime >= v.duration - 0.9) { const n = (cur + 1) % N; if (vids[n]) { handing = true; go(n); } }
+    };
+    const run = () => { if (can() && !raf) raf = requestAnimationFrame(tick); const v = vids[cur]; if (v && can() && v.paused) { const pr = v.play(); if (pr) pr.catch(() => {}); } };
+    const load = i => {
       const im = $('img[data-src]', scenes[i]); if (im) { im.src = im.dataset.src; delete im.dataset.src; }
       const v = document.createElement('video');
       v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.tabIndex = -1; v.disablePictureInPicture = true;
-      v.addEventListener('loadeddata', () => { v.classList.add('is-ready'); play(i); }, { once: true });
-      /* soft loop: hold the last frame, dissolve to the still, start again */
-      v.addEventListener('ended', () => {
-        timers[i] = setTimeout(() => {
-          v.classList.remove('is-ready');
-          timers[i] = setTimeout(() => { try { v.currentTime = 0; } catch (e) {} v.classList.add('is-ready'); play(i); }, 700);
-        }, 2600);
-      });
+      v.addEventListener('loadeddata', () => { v.classList.add('is-ready'); if (i === cur) run(); if (i + 1 < N) load(i + 1); }, { once: true });
+      v.addEventListener('ended', () => { if (cur === i) go(vids[(i + 1) % N] ? (i + 1) % N : i); });
       fetch('assets/film/' + k + (i + 1) + '.mp4').then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); scenes[i].appendChild(v); vids[i] = v; }).catch(() => {});
     };
-    const measure = () => {
-      const y = scrollY, vh = innerHeight;
-      let act = 0;
-      wins.forEach((w, i) => { if (i && y >= w.getBoundingClientRect().top + y - vh * 1.35) act = i; });
-      if (act !== cur) {
-        const old = vids[cur]; if (old) old.pause();
-        cur = act;
-        scenes.forEach((s, i) => s.classList.toggle('is-on', i === act));
-        const v = vids[cur];
-        if (v) { clearTimeout(timers[cur]); if (v.ended || v.currentTime > v.duration - 0.2) { try { v.currentTime = 0; } catch (e) {} } v.classList.add('is-ready'); play(cur); }
-      }
-      want(act); if (y > 40) want(act + 1);
-    };
-    let q = false;
-    const onScroll = () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; measure(); }); };
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('resize', onScroll);
-    document.addEventListener('visibilitychange', () => { const v = vids[cur]; if (!v) return; if (document.hidden) v.pause(); else play(cur); });
+    steps.forEach((s, i) => { const b = $('button', s); if (b) b.addEventListener('click', () => { go(i); run(); }); });
+    document.addEventListener('visibilitychange', () => { const v = vids[cur]; if (document.hidden) { if (v) v.pause(); } else run(); });
     if (btn) {
       const paint = () => { btn.classList.toggle('is-paused', paused); $('.sr', btn).textContent = paused ? 'הפעלת הסרטון' : 'השהיית הסרטון'; };
       btn.hidden = false; paint();
@@ -688,16 +681,11 @@
         paused = !paused;
         try { localStorage.setItem('ldy-film', paused ? 'off' : 'on'); } catch (e) {}
         paint();
-        const v = vids[cur]; if (!v) return;
-        if (paused) v.pause(); else play(cur);
+        const v = vids[cur];
+        if (paused) { if (v) v.pause(); } else run();
       });
     }
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }), { threshold: 0.35 });
-      $$('.win__card').forEach(c => io.observe(c));
-    } else $$('.win__card').forEach(c => c.classList.add('is-in'));
-    measure();
-    const start = () => setTimeout(() => { want(0); measure(); }, 500);
+    const start = () => setTimeout(() => load(0), 400);
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
   })();
 

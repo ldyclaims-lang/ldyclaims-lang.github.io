@@ -734,3 +734,66 @@ html:not(.motion) .bgf__s{transition:none}
 .has-film .glass .fs>.grid{margin-block-start:16px;row-gap:14px}
 .has-film .glass .seg__opts span{min-height:48px}
 .has-film .glass .form-actions{margin-block-start:20px}
+
+/* v14: the hero is the presentation; Dana next; the form comes after the content */
+.has-film .hero.pres{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-block:calc(var(--hdr) + 24px) 0;background:linear-gradient(0deg,rgba(20,16,14,.9) 0%,rgba(20,16,14,.55) 34%,rgba(20,16,14,0) 62%)}
+.pres__in{position:relative;width:100%}
+.pres__copy{display:grid;gap:22px;max-width:640px}
+.has-film .pres .hero__title{font-size:clamp(2.25rem,8.6vw,4.25rem);line-height:1.05}
+.story{display:grid;gap:14px}
+.story__steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
+.story__step button{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 0 12px;border:0;background:none;color:rgba(255,255,255,.72);font:700 .9375rem/1.2 var(--body);text-align:start;cursor:pointer}
+.story__step.is-on button,.story__step.is-done button{color:#fff}
+.story__step button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;border-radius:8px}
+.story__n{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);font-size:.8125rem}
+.story__step.is-on .story__n,.story__step.is-done .story__n{background:linear-gradient(135deg,#E6BE73,#C8923A);border-color:transparent;color:#1B1613}
+.story__step i{position:absolute;inset:auto 0 0;height:4px;border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden}
+.story__step i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#C8923A,#E6BE73);transform:scaleX(var(--p,0));transform-origin:100% 50%}
+.story__step.is-done i::after{transform:none}
+.story__lines{display:grid}
+.story__line{grid-area:1/1;margin:0;font-size:clamp(1.125rem,2.1vw,1.375rem);line-height:1.5;color:#F3ECE3;text-shadow:0 1px 16px rgba(0,0,0,.6);opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .7s var(--ease)}
+.story__line.is-on{opacity:1;transform:none}
+.story__line strong{display:block;font:700 clamp(1.5rem,3.4vw,2.25rem)/1.2 var(--display);color:#fff;margin-block-end:4px}
+html:not(.motion) .story__line{transition:none;transform:none}
+.pres .hero__cta .btn{flex:1 1 auto}
+.pres .btn--wa{background:rgba(20,16,14,.72);border:1px solid rgba(255,255,255,.3)}
+.pres__note{margin:26px 0 0;padding:0 var(--gut) 18px;font-size:.75rem;color:rgba(255,255,255,.72);text-align:end}
+.bank{position:absolute;z-index:2;inset-block-end:calc(100% + 18px);inset-inline-start:0;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 14px;border-radius:20px;background:rgba(255,252,247,.96);color:#1B1613;box-shadow:0 24px 50px -20px rgba(0,0,0,.7);opacity:0;transform:translateY(14px) scale(.96);transition:opacity .5s ease,transform .7s var(--ease);pointer-events:none}
+.bank.is-on{opacity:1;transform:none}
+.bank__ic{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#E6BE73,#C8923A);font-weight:800;font-size:1.25rem}
+.bank p{display:grid;margin:0;line-height:1.25}
+.bank small{font-size:.8125rem;color:#5F554C}
+.bank strong{font:700 1.5rem/1.1 var(--display);direction:ltr;text-align:end}
+.bank em{font-style:normal;font-size:.75rem;color:#5F554C}
+@media (min-width:1000px){
+  .pres__in{display:flex;justify-content:flex-end}
+  .pres__copy{width:min(46%,620px)}
+  .pres .hero__cta .btn{flex:0 0 auto}
+  .bank{inset-block-end:38%;inset-inline-start:6%}
+}
+.dana{position:relative;padding-block:clamp(40px,8vw,110px);color:#fff;--focus:var(--gold-hi);background:linear-gradient(180deg,rgba(20,16,14,.9),rgba(20,16,14,.6))}
+.dana__card{display:grid;gap:24px;padding:clamp(20px,3.4vw,44px);border-radius:36px;background:linear-gradient(150deg,rgba(46,37,31,.72),rgba(20,16,14,.6));-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);border:1px solid rgba(230,190,115,.4);box-shadow:0 40px 90px -50px #000}
+.dana__photo{margin:0;justify-self:start}
+.dana__photo img{display:block;width:min(100%,260px);height:auto;aspect-ratio:9/10;object-fit:cover;border-radius:150px 150px 22px 22px;box-shadow:0 0 0 1.5px var(--gold),0 0 0 10px rgba(200,146,58,.14)}
+.dana__body{display:grid;gap:18px;align-content:center}
+.dana__body h2{margin:0;color:#fff;font-size:clamp(1.9rem,4.4vw,3.25rem);line-height:1.12}
+.dana__lead{margin:0;font-size:1.125rem;line-height:1.65;color:#F3ECE3;max-width:36em}
+.dana__quote{margin:0;padding:18px 20px;border-radius:22px;background:rgba(255,255,255,.08);border-inline-start:3px solid var(--gold)}
+.dana__quote blockquote{margin:0}
+.dana__quote p{margin:0;font:500 1.125rem/1.6 var(--display);color:#fff}
+.dana__quote figcaption{margin-block-start:10px;font-size:.9375rem;color:#E6DCD0}
+.dana__cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.dana .btn--line{border-color:rgba(255,255,255,.5);color:#fff;background:rgba(255,255,255,.12)}
+.dana .btn--line:hover{border-color:#fff;background:rgba(255,255,255,.22);color:#fff}
+.dana .btn--wa{background:rgba(20,16,14,.8);border:1px solid rgba(255,255,255,.3)}
+.dana__more{display:inline-flex;align-items:center;min-height:48px;color:var(--gold-hi);font-weight:700;text-underline-offset:5px}
+.dana__more:hover{color:#fff}
+@media (min-width:860px){.dana__card{grid-template-columns:auto 1fr;gap:clamp(28px,4vw,64px);align-items:center}}
+.has-film .services,.has-film .reviews{margin-block-start:clamp(56px,12vh,140px)}
+.claimsec{position:relative;padding-block:clamp(56px,10vw,130px);background:linear-gradient(180deg,rgba(20,16,14,.35),rgba(20,16,14,.75))}
+.claimsec__in{display:grid;gap:18px;justify-items:center}
+.claimsec__lead{margin:0;color:#fff;font-size:1.125rem;text-align:center;text-shadow:0 1px 14px rgba(0,0,0,.6);max-width:30em}
+.claimsec .hero__form{width:min(100%,780px)}
+.has-film .glass{background:linear-gradient(150deg,rgba(255,252,247,.95),rgba(255,248,238,.88));color:var(--ink);--focus:var(--ink)}
+.pres__in{width:min(1320px,100% - 2*var(--gut));margin-inline:auto}
+@media (max-width:760px){.bgf-toggle{inset-block:calc(var(--hdr) + 12px) auto;inset-inline:auto 12px;width:40px;height:40px}}
