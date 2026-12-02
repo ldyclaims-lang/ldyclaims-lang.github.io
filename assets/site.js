@@ -405,10 +405,21 @@
     const chips = $$('.film__steps button', root);
     const toggle = $('.film__toggle', root);
     let shown = -1;
+    const cap = $('.film__cap', root), stops = $$('#journey .stop__body');
+    const caption = i => {
+      const st = stops[i];
+      if (!cap || !st) return;
+      const h = $('h3', st), d = $('p:not(.stop__k):not(.stop__aside)', st);
+      $('.film__cap-n', cap).textContent = (i + 1) + ' / 5';
+      $('strong', cap).textContent = h ? h.textContent : '';
+      $('p > span', cap).textContent = d ? d.textContent : '';
+      cap.classList.remove('is-in'); void cap.offsetWidth; cap.classList.add('is-in');
+    };
     const mark = () => {
       const i = sceneAt(f);
       if (i === shown) return;
       shown = i;
+      caption(i);
       chips.forEach((b, k) => {
         b.classList.toggle('is-on', k === i);
         b.classList.toggle('is-done', k < i);
