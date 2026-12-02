@@ -637,7 +637,7 @@
     const alertEl = $('#form-alert');
     const savedEl = $('#saved');
     const draftEl = $('#draft');
-    const labels = ['המשך לפרטי האירוע', 'המשך למסמכים ולרכב', 'המשך לאישור ולייפוי כוח', 'אישור והמשך לייפוי כוח'];
+    const labels = ['המשך לפרטי האירוע', 'המשך לצד ג׳ ולמצב הרכב', 'המשך לאישור', 'שליחה והמשך לייפוי כוח'];
     const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     let step = 0;
 
