@@ -17,10 +17,94 @@
   /* ---------- smooth scroll ---------- */
   const hdrH = () => parseFloat(getComputedStyle(html).getPropertyValue('--hdr')) || 64;
   if (motion && window.Lenis && gsap && ST) {
-    lenis = new window.Lenis({ lerp: 0.115, anchors: { offset: -(hdrH() + 12) } });
+    lenis = new window.Lenis({ lerp: 0.115 });
     lenis.on('scroll', ST.update);
     gsap.ticker.add(t => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
+  }
+
+  /* ---------- logo intro (once per session) ---------- */
+  let introDone = Promise.resolve();
+  const intro = $('#intro');
+  if (intro && html.classList.contains('intro-on')) {
+    if (!gsap) html.classList.remove('intro-on');
+    else introDone = new Promise(res => {
+      try { sessionStorage.setItem('ldy-intro', '1'); } catch (e) { /* private mode */ }
+      if (lenis) lenis.stop();
+      const S = sel => $$(sel, intro);
+      const fillP = $('.intro__fill', intro), edge = $('.intro__edge', intro), o = { a: 100, b: 100 };
+      const draw = () => { fillP.setAttribute('d', `M0 0H100V${o.a}Q50 ${o.b} 0 ${o.a}Z`); edge.setAttribute('d', `M0 ${o.a}Q50 ${o.b} 100 ${o.a}`); };
+      gsap.set(S('.lg-mask,.lg-mask2,.lg-car-line'), { strokeDasharray: 1, strokeDashoffset: 1 });
+      gsap.set(S('.lg-car,.lg-ldy,.lg-sub,.intro__edge'), { opacity: 0 });
+      gsap.set(S('.lg-carg'), { x: 90, skewX: -16, transformOrigin: '50% 100%' });
+      gsap.set(S('.lg-ldy'), { y: 24 });
+      gsap.set(S('.lg-sub'), { letterSpacing: '18px' });
+      gsap.set(S('.lg-stars path'), { scale: 0, transformOrigin: '50% 50%' });
+      gsap.set(S('.lg-shine'), { x: -160 });
+      const tl = gsap.timeline({
+        defaults: { ease: EASE },
+        onComplete() { html.classList.remove('intro-on'); intro.remove(); if (lenis) lenis.start(); res(); }
+      });
+      tl.to(S('.lg-mask'), { strokeDashoffset: 0, duration: 0.95, ease: 'power2.inOut' }, 0.1)
+        .to(S('.lg-mask2'), { strokeDashoffset: 0, duration: 0.5, ease: 'power2.out' }, 0.8)
+        .to(S('.lg-carg'), { x: 0, skewX: 0, duration: 1.05, ease: 'power4.out' }, 0.2)
+        .to(S('.lg-car-line'), { strokeDashoffset: 0, duration: 1, ease: 'power2.inOut' }, 0.2)
+        .to(S('.lg-car'), { opacity: 1, duration: 0.45, ease: 'none' }, 0.85)
+        .to(S('.lg-car-line'), { opacity: 0, duration: 0.3 }, 1.25)
+        .to(S('.lg-ldy'), { opacity: 1, y: 0, duration: 0.55, ease: 'back.out(1.8)' }, 1.0)
+        .to(S('.lg-sub'), { opacity: 1, letterSpacing: '7px', duration: 0.7 }, 1.1)
+        .to(S('.lg-stars path'), { scale: 1, duration: 0.4, stagger: 0.09, ease: 'back.out(3)' }, 1.25)
+        .to(S('.lg-shine'), { x: 560, duration: 0.75, ease: 'power2.inOut' }, 1.4)
+        .to(S('.intro__logo'), { y: -80, scale: 0.9, opacity: 0, duration: 0.5, ease: 'power2.in' }, 2.2)
+        .to(S('.intro__edge'), { opacity: 1, duration: 0.1 }, 2.3)
+        .to(o, { b: -12, duration: 0.55, ease: 'power2.in', onUpdate: draw }, 2.3)
+        .to(o, { a: 0, duration: 0.9, ease: 'power3.inOut', onUpdate: draw }, 2.35)
+        .to(o, { b: 0, duration: 0.3, ease: 'power2.out', onUpdate: draw }, 2.95);
+      const skip = () => tl.timeScale(5);
+      intro.addEventListener('pointerdown', skip);
+      addEventListener('keydown', skip, { once: true });
+    });
+  }
+
+  /* ---------- curtain transition between sections ---------- */
+  const wipe = $('#wipe');
+  if (wipe && motion && gsap && lenis) {
+    const wf = $('.wipe__fill', wipe), we = $('.wipe__edge', wipe), wcar = $('.wipe__car', wipe);
+    const o = { a: 100, b: 100, c: 100, d: 100 };
+    const draw = () => {
+      // covered band between the top edge (c, bulge d) and the bottom of the screen while rising; then the band leaves upward
+      wf.setAttribute('d', `M0 ${o.a}Q50 ${o.b} 100 ${o.a}V${o.c}Q50 ${o.d} 0 ${o.c}Z`);
+      we.setAttribute('d', `M0 ${o.a}Q50 ${o.b} 100 ${o.a}`);
+    };
+    let busy = false;
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || a.classList.contains('skip') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const id = a.getAttribute('href').slice(1);
+      const target = id === 'top' || !id ? document.body : document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      if (busy) return;
+      busy = true;
+      const jump = () => {
+        lenis.scrollTo(target === document.body ? 0 : target, { offset: target === document.body ? 0 : -(hdrH() + 12), immediate: true, force: true });
+        if (ST) ST.update();
+        if (id && id !== 'top') history.replaceState(null, '', '#' + id);
+      };
+      Object.assign(o, { a: 100, b: 100, c: 100, d: 100 }); draw();
+      wipe.classList.add('is-on');
+      gsap.timeline({ onComplete() { wipe.classList.remove('is-on'); busy = false; } })
+        .to(o, { b: 60, duration: 0.25, ease: 'power2.in', onUpdate: draw }, 0)
+        .to(o, { a: 0, duration: 0.5, ease: 'power3.inOut', onUpdate: draw }, 0.02)
+        .to(o, { b: 0, duration: 0.25, ease: 'power2.out', onUpdate: draw }, 0.3)
+        .fromTo(wcar, { x: () => innerWidth * 1.1, yPercent: -50, skewX: -14 }, { x: () => -wcar.getBoundingClientRect().width - innerWidth * 0.1, duration: 0.85, ease: 'power2.inOut' }, 0.1)
+        .add(jump, 0.56)
+        .set(we, { opacity: 0 }, 0.56)
+        .to(o, { d: 60, duration: 0.25, ease: 'power2.in', onUpdate: draw }, 0.6)
+        .to(o, { c: 0, duration: 0.5, ease: 'power3.inOut', onUpdate: draw }, 0.62)
+        .to(o, { d: 0, duration: 0.25, ease: 'power2.out', onUpdate: draw }, 0.9)
+        .set(we, { opacity: 1 }, 1.15);
+    });
   }
 
   /* ---------- header + mobile menu ---------- */
@@ -334,7 +418,7 @@
     };
     tl.eventCallback('onUpdate', () => { mark(); f.paint(); });
     let userPaused = false, visible = true;
-    const sync = () => { if (motion) (userPaused || !visible || document.hidden) ? tl.pause() : tl.play(); };
+    const sync = () => { if (motion) (userPaused || !visible || document.hidden || html.classList.contains('intro-on')) ? tl.pause() : tl.play(); };
     const setPaused = p => {
       userPaused = p;
       toggle.setAttribute('aria-pressed', p);
@@ -352,7 +436,7 @@
     }
     document.addEventListener('visibilitychange', sync);
     root.classList.add('film--ready');
-    if (motion) tl.play(0); else { tl.pause(f.ends[4]); mark(); f.paint(); }
+    if (motion) { tl.pause(0.01); introDone.then(() => { tl.play(0); sync(); }); } else { tl.pause(f.ends[4]); mark(); f.paint(); }
   }
   heroFilm();
 
