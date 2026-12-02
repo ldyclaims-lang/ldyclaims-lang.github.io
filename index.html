@@ -21,16 +21,18 @@
 <link rel="preload" href="assets/fonts/frank-he.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/assistant-he.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,q){d.classList.add('js');q=new URLSearchParams(location.search).get('motion');if(q==='on'||(q!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('motion');if(d.classList.contains('motion')){try{if(!sessionStorage.getItem('ldy-intro'))d.classList.add('intro-on')}catch(e){}}})(document.documentElement)</script>
-<link rel="stylesheet" href="assets/site.css?v=11">
+<link rel="stylesheet" href="assets/site.css?v=12">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"LDY בית לתביעות רכב","alternateName":"LDY Vehicle Claims","description":"בית לתביעות רכב והחזרים מחברות הביטוח. ליווי אישי מרגע התאונה ועד קבלת התשלום.","url":"https://ldy.co.il/","telephone":"+972533902747","email":"support@ldy.co.il","image":"https://ldyclaims-lang.github.io/assets/img/og.png","logo":"https://ldyclaims-lang.github.io/ldy-logo.png","areaServed":{"@type":"Country","name":"IL"},"knowsLanguage":"he"}
 </script>
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/vendor/lenis.min.js"></script>
-<script defer src="assets/site.js?v=11"></script>
+<script defer src="assets/site.js?v=12"></script>
+<link rel="preload" as="image" href="assets/film/fm1.webp" media="(max-width:760px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/film/fd1.webp" media="(min-width:761px)" fetchpriority="high">
 </head>
-<body>
+<body class="has-film">
 <a class="skip" href="#main">דילוג לתוכן הראשי</a>
 <div class="intro" id="intro" aria-hidden="true">
 <svg class="intro__curtain" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="intro__fill" d="M0 0H100V100Q50 100 0 100Z"/><path class="intro__edge" d="M0 100Q50 100 100 100"/></svg>
@@ -88,6 +90,9 @@
 </div>
 </header>
 
+<div class="bgf" id="bgf" aria-hidden="true">
+<picture class="bgf__s is-on"><source media="(max-width:760px)" srcset="assets/film/fm1.webp"><img src="assets/film/fd1.webp" alt="" width="1280" height="720" fetchpriority="high" decoding="async"></picture>
+</div>
 <main id="main">
 <section class="hero" id="top" aria-labelledby="hero-title">
 <div class="wrap hero__grid">
@@ -201,30 +206,9 @@
 </div>
 </section>
 
-<section class="reel" id="story" aria-labelledby="reel-h">
-<div class="reel__pin">
-<h2 class="reel__title" id="reel-h">מהתאונה ועד הכסף בחשבון</h2>
-<div class="reel__scenes">
-<figure class="reel__scene is-on" data-scene="0">
-<video class="reel__v" muted playsinline controls preload="none" data-poster="assets/film/p1.jpg" style="object-position:75% 50%" aria-label="נהג עומד ליד מאזדה לבנה שנפגעה בתאונה ברחוב עירוני ומדבר בטלפון. המצלמה מתקרבת אליו והוא נרגע."><source src="assets/film/m1.mp4" type="video/mp4" media="(max-width:760px)"><source src="assets/film/d1.mp4" type="video/mp4"></video>
-<figcaption class="reel__cap"><span class="reel__n" aria-hidden="true">1</span><h3>קרתה תאונה. שיחה אחת ל־LDY.</h3><p>עוצרים בצד, מתקשרים, ואנחנו לוקחים את זה מכאן.</p><p class="reel__links"><a href="#journey">מסלול התביעה, שלב אחר שלב</a><a href="#questions">אילו מסמכים להכין</a></p></figcaption>
-</figure>
-<figure class="reel__scene" data-scene="1">
-<video class="reel__v" muted playsinline controls preload="none" data-poster="assets/film/p2.jpg" style="object-position:62% 40%" aria-label="דנה יושבת במשרד, מדברת בטלפון ורושמת פרטים ליד תיק תביעה. המצלמה מתקרבת אליה והיא מחייכת."><source src="assets/film/m2.mp4" type="video/mp4" media="(max-width:760px)"><source src="assets/film/d2.mp4" type="video/mp4"></video>
-<figcaption class="reel__cap"><span class="reel__n" aria-hidden="true">2</span><h3>דנה מלווה אתכם בכל שלב.</h3><p>מרכזת את המסמכים, מדברת עם חברת הביטוח ומעדכנת אתכם לאורך הדרך.</p><p class="reel__links"><a href="#services">במה אנחנו מטפלים</a><a href="#process">איך זה עובד</a></p></figcaption>
-</figure>
-<figure class="reel__scene" data-scene="2">
-<video class="reel__v" muted playsinline controls preload="none" data-poster="assets/film/p3.jpg" style="object-position:72% 45%" aria-label="הנהג עומד ליד הרכב המתוקן, מסתכל בטלפון ומחייך בשמחה."><source src="assets/film/m3.mp4" type="video/mp4" media="(max-width:760px)"><source src="assets/film/d3.mp4" type="video/mp4"></video>
-<figcaption class="reel__cap"><span class="reel__n" aria-hidden="true">3</span><h3>הכסף אצלכם בחשבון.</h3><p>חברת הביטוח מעבירה את התשלום, והרכב חוזר לכביש.</p><p class="reel__links"><a href="#reviews">מה הלקוחות מספרים</a><a href="#contact">יצירת קשר</a></p></figcaption>
-</figure>
-</div>
-<div class="reel__bar">
-<div class="reel__dots"><button type="button" class="reel__dot is-on" data-go="0" aria-label="סצנה 1: התאונה"></button><button type="button" class="reel__dot" data-go="1" aria-label="סצנה 2: הליווי של דנה"></button><button type="button" class="reel__dot" data-go="2" aria-label="סצנה 3: הכסף בחשבון"></button></div>
-<a class="btn btn--gold reel__cta" href="#claim"><span>פתיחת תביעת רכב</span></a>
-<a class="reel__wa" href="https://wa.me/972523741419?text=%D7%94%D7%99%D7%99%20LDY%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%A2%D7%96%D7%A8%D7%94" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg>וואטסאפ</a>
-<a class="reel__skip" href="#insurers">דילוג על הסרטון</a>
-</div>
-<p class="reel__note">סרטון להמחשה, נוצר בבינה מלאכותית.</p>
+<section class="win" data-scene="0" aria-labelledby="win1-h">
+<div class="wrap win__in">
+<div class="win__card"><span class="reel__n" aria-hidden="true">1</span><h2 id="win1-h">נכנסו בכם. ומה עכשיו?</h2><p>רכב פגוע, לחץ, וחברת ביטוח שצריך להתמודד מולה. שיחה אחת לדנה, ואנחנו לוקחים את זה מכאן.</p><p class="reel__links"><a href="#journey">מסלול התביעה, שלב אחר שלב</a><a href="#questions">אילו מסמכים להכין</a></p><p class="win__note">סרטון להמחשה, נוצר בבינה מלאכותית.</p></div>
 </div>
 </section>
 <section class="insurers" id="insurers" aria-labelledby="ins-title">
@@ -276,6 +260,11 @@
 </div>
 </section>
 
+<section class="win" data-scene="1" aria-labelledby="win2-h">
+<div class="wrap win__in">
+<div class="win__card"><span class="reel__n" aria-hidden="true">2</span><h2 id="win2-h">דנה מלווה אתכם בכל שלב.</h2><p>מרכזת את המסמכים, מדברת עם חברת הביטוח ומעדכנת אתכם לאורך הדרך.</p><p class="reel__links"><a href="#services">במה אנחנו מטפלים</a><a href="#process">איך זה עובד</a></p></div>
+</div>
+</section>
 <section class="sec services" id="services" aria-labelledby="services-title">
 <div class="wrap">
 <header class="sec__head sec__head--split">
@@ -316,6 +305,11 @@
 </div>
 </section>
 
+<section class="win" data-scene="2" aria-labelledby="win3-h">
+<div class="wrap win__in">
+<div class="win__card"><span class="reel__n" aria-hidden="true">3</span><h2 id="win3-h">הכסף אצלכם בחשבון.</h2><p>חברת הביטוח מעבירה את התשלום, והרכב חוזר לכביש.</p><p class="reel__links"><a href="#reviews">מה הלקוחות מספרים</a><a href="#contact">יצירת קשר</a></p></div>
+</div>
+</section>
 <section class="sec reviews" id="reviews" aria-labelledby="reviews-title">
 <div class="wrap">
 <header class="sec__head sec__head--split">
@@ -383,7 +377,7 @@
 <div class="ftr__brand"><img class="ftr__logo" src="assets/img/ldy-logo-full.webp" width="532" height="411" alt="הלוגו של LDY, בית תביעות" loading="lazy"><p>הבית שלך לתביעות רכב והחזרים מחברות הביטוח.</p></div>
 <nav aria-label="קישורי תחתית"><a href="#services">השירותים שלנו</a><a href="#process">איך זה עובד</a><a href="#claim">טופס תביעת רכב</a><a href="accessibility.html">הצהרת נגישות</a><a href="privacy.html">מדיניות פרטיות</a></nav>
 <div class="ftr__contact"><a href="tel:+972533902747"><bdi dir="ltr">053-390-2747</bdi></a><a href="mailto:support@ldy.co.il"><bdi dir="ltr">support@ldy.co.il</bdi></a></div>
-<p class="ftr__legal">הסכומים המוצגים באתר הם להמחשה בלבד ואינם התחייבות לתוצאה. © <span id="year">2026</span> כל הזכויות שמורות ל־LDY.</p>
+<p class="ftr__legal">הסכומים המוצגים באתר הם להמחשה בלבד ואינם התחייבות לתוצאה. הסרטון באתר להמחשה ונוצר בבינה מלאכותית. © <span id="year">2026</span> כל הזכויות שמורות ל־LDY.</p>
 </div>
 </footer>
 

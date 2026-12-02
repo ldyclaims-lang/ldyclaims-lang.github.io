@@ -627,47 +627,58 @@
   const form = $('#claim-form');
 
   // ---------- the film: three push-in shots, one per scroll step ----------
-  (function reel() {
-    const sec = $('#story');
-    if (!sec) return;
-    const posters = () => $$('video[data-poster]', sec).forEach(v => { v.poster = v.dataset.poster; delete v.dataset.poster; });
-    if ('IntersectionObserver' in window) { const pio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { posters(); pio.disconnect(); } }, { rootMargin: '100% 0px' }); pio.observe(sec); } else posters();
-    if (!motion) return;
-    const scenes = $$('.reel__scene', sec), vids = scenes.map(x => $('video', x)), dots = $$('.reel__dot', sec);
-    sec.classList.add('reel--live');
-    vids.forEach(v => { v.removeAttribute('controls'); v.muted = true; });
-    let cur = -1, on = false;
-    const play = i => { const v = vids[i]; try { v.currentTime = 0; } catch (e) {} const pr = v.play(); if (pr) pr.catch(() => {}); };
-    const set = i => {
-      if (i === cur) return;
-      cur = i;
-      scenes.forEach((x, k) => x.classList.toggle('is-on', k === i));
-      dots.forEach((d, k) => { d.classList.toggle('is-on', k === i); if (k === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
-      vids.forEach((v, k) => { if (k !== i) v.pause(); });
-      play(i);
-    };
-    const tick = () => {
-      const r = sec.getBoundingClientRect(), total = r.height - innerHeight;
-      const inside = r.top < innerHeight * 0.55 && r.bottom > innerHeight * 0.45;
-      if (!inside) { if (on) { on = false; vids.forEach(v => v.pause()); cur = -1; } return; }
-      on = true;
-      const pr = Math.min(0.999, Math.max(0, -r.top / total));
-      set(Math.floor(pr * scenes.length));
-      dots.forEach((d, k) => d.style.setProperty('--p', Math.min(1, Math.max(0, pr * scenes.length - k)).toFixed(3)));
-    };
-    let queued = false;
-    addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; tick(); }); }, { passive: true });
-    addEventListener('resize', tick);
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vids.forEach(v => { v.preload = 'auto'; }); io.disconnect(); } }, { rootMargin: '100% 0px' });
-      io.observe(sec);
+  /* one film behind the whole page: scroll position is the playhead */
+  (function film() {
+    const host = $('#bgf'), wins = $$('.win');
+    if (!host || !wins.length) return;
+    const k = matchMedia('(max-width:760px)').matches ? 'fm' : 'fd';
+    const scenes = [$('.bgf__s', host)];
+    for (let i = 1; i < wins.length; i++) {
+      const d = document.createElement('div'); d.className = 'bgf__s';
+      const im = new Image(); im.alt = ''; im.decoding = 'async'; im.dataset.src = 'assets/film/' + k + (i + 1) + '.webp';
+      d.appendChild(im); host.appendChild(d); scenes.push(d);
     }
-    dots.forEach((d, k) => d.addEventListener('click', () => {
-      const total = sec.offsetHeight - innerHeight, y = sec.getBoundingClientRect().top + scrollY + total * (k + 0.5) / scenes.length;
-      if (k === cur) play(k);
-      lenis ? lenis.scrollTo(y) : scrollTo({ top: y, behavior: 'smooth' });
-    }));
-    tick();
+    const vids = [], asked = [];
+    const want = i => {
+      if (i < 0 || i >= scenes.length || asked[i]) return;
+      asked[i] = true;
+      const im = $('img[data-src]', scenes[i]); if (im) { im.src = im.dataset.src; delete im.dataset.src; }
+      if (!motion) return;
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto'; v.tabIndex = -1;
+      v.addEventListener('loadeddata', () => { v.classList.add('is-ready'); kick(); }, { once: true });
+      fetch('assets/film/' + k + (i + 1) + '.mp4').then(r => r.blob()).then(b => { v.src = URL.createObjectURL(b); scenes[i].appendChild(v); vids[i] = v; }).catch(() => {});
+    };
+    let cur = 0, shown = [0, 0, 0], goal = [0, 0, 0], raf = 0;
+    const measure = () => {
+      const y = scrollY, vh = innerHeight;
+      let act = 0;
+      wins.forEach((w, i) => {
+        const r = w.getBoundingClientRect(), top = r.top + y;
+        const a = i ? top - vh : 0, b = top + r.height;
+        if (i && y >= a - vh * 0.35) act = i;
+        goal[i] = Math.min(1, Math.max(0, (y - a) / (b - a)));
+      });
+      if (act !== cur) { cur = act; scenes.forEach((s, i) => s.classList.toggle('is-on', i === act)); }
+      want(act); if (y > 40) want(act + 1);
+    };
+    const frame = () => {
+      raf = 0;
+      const v = vids[cur];
+      if (!v || !v.duration) return;
+      const t = goal[cur] * (v.duration - 0.06), d = t - shown[cur];
+      if (Math.abs(d) < 0.012) return;
+      if (!v.seeking) { shown[cur] += d * 0.16; try { v.currentTime = shown[cur]; } catch (e) {} }
+      raf = requestAnimationFrame(frame);
+    };
+    function kick() { if (motion && !raf) raf = requestAnimationFrame(frame); }
+    let q = false;
+    const onScroll = () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; measure(); kick(); }); };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    measure();
+    const start = () => setTimeout(() => { want(0); measure(); }, 600);
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
   })();
 
   if (form) claimForm();
