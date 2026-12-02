@@ -1085,3 +1085,13 @@ html:not(.motion) .story__line{transition:none;transform:none}
 @media (max-width:430px){.hdr__tel{display:none}.hdr__in{gap:8px}}
 @media (min-width:1000px){.live__g[data-at="0"]{align-self:center}}
 @media (max-width:380px){.live__list{flex-wrap:wrap}}
+/* v20: Dana a little smaller on the tall wide-phone layout, the room goes to the case thread */
+@media (min-width:761px) and (max-width:999px){
+  .pres__host img{height:max(240px,calc(100svh - 1190px))}
+  .live__body{min-height:200px}
+  .live__b{font-size:1.3125rem;padding:14px 18px}
+  .live__list li{font-size:1.125rem}
+  .live__pay strong{font-size:2.25rem}
+}
+@media (min-width:761px) and (max-width:999px){.pres__note{text-align:center;padding-inline:200px 80px}}
+@media (min-width:761px) and (max-width:999px){.pres__note{padding-inline:0;padding-left:290px;padding-right:90px;text-align:right}}
