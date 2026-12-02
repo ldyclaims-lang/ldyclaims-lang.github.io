@@ -973,3 +973,11 @@
     restore();
   }
 })();
+
+/* insurers: one moving row of large logos on phones */
+(function () {
+  var ul = document.querySelector('.pres__trust .insurers__list');
+  if (!ul || !matchMedia('(max-width:760px)').matches) return;
+  [].slice.call(ul.children).forEach(function (li) { var c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); ul.appendChild(c); });
+  ul.classList.add('is-marq');
+})();
