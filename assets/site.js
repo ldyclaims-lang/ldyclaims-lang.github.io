@@ -629,7 +629,7 @@
   // ---------- the film: three push-in shots, one per scroll step ----------
   /* one film behind the whole page: accident, Dana, payout, running as one continuous story */
   (function film() {
-    const host = $('#bgf'), btn = $('#bgf-toggle'), bank = $('#bank');
+    const host = $('#bgf'), btn = $('#bgf-toggle'), bank = $('#bank'), live = $('#live');
     if (!host) return;
     const N = 3, k = matchMedia('(max-width:760px)').matches ? 'fm' : 'fd';
     const steps = $$('.story__step'), lines = $$('.story__line');
@@ -647,6 +647,7 @@
       steps.forEach((s, n) => { s.classList.toggle('is-on', n === i); s.classList.toggle('is-done', n < i); if (n !== i) s.style.removeProperty('--p'); });
       lines.forEach((l, n) => l.classList.toggle('is-on', n === i));
       if (bank && i !== 2) bank.classList.remove('is-on');
+      if (live) live.dataset.s = i;
     };
     const go = i => {
       const prev = cur, v = vids[i];
