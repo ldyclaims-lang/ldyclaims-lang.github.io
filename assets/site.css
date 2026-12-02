@@ -709,3 +709,27 @@ html.intro-on{overflow:hidden}
   .reel--live .reel__note{inset-block:auto 70px;inset-inline:20px auto;text-shadow:none}
   .reel--live .reel__title{display:none}
 }
+
+/* the film as a guide: links to the matching sections, scroll progress, skip */
+.reel__links{grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.reel__links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.1);color:#fff;font-size:.9375rem;font-weight:700;text-decoration:none;transition:background .25s,border-color .25s}
+.reel__links a:hover{background:rgba(244,188,106,.22);border-color:#F4BC6A}
+.reel__links a:focus-visible,.reel__skip:focus-visible{outline:2px solid #F4BC6A;outline-offset:2px}
+.reel__skip{display:none;align-items:center;min-height:44px;padding-inline:6px;margin-inline-start:auto;color:rgba(255,255,255,.82);font-size:.875rem;text-decoration:underline;text-underline-offset:4px}
+.reel__skip:hover{color:#fff}
+.reel--live{height:300vh}
+.reel--live .reel__skip{display:inline-flex}
+.reel--live .reel__dot.is-on::before{background:rgba(255,255,255,.3)}
+.reel--live .reel__dot::after{content:"";position:absolute;inset:50% 6px auto;height:4px;margin-top:-2px;border-radius:9px;background:#E39A2D;transform:scaleX(var(--p,0));transform-origin:100% 50%}
+.reel--live .reel__cap{inset-block-end:112px}
+@media (max-width:760px){
+  .reel--live .reel__v{height:50svh}
+  .reel--live .reel__cap{padding:14px 20px 0}
+  .reel--live .reel__cap h3{font-size:1.25rem}
+  .reel--live .reel__cap p{font-size:1rem;margin-top:4px}
+  .reel__links{grid-column:1/-1;margin-top:10px}
+  .reel__links a{padding:0 14px;font-size:.875rem}
+}
+.reel--live .reel__wa{display:none}
+.reel--live .reel__skip{margin-inline-start:6px}
+@media (max-width:760px){.reel--live .reel__skip{margin-inline-start:auto}}

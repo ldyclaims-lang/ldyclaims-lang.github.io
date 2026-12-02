@@ -653,8 +653,10 @@
       on = true;
       const pr = Math.min(0.999, Math.max(0, -r.top / total));
       set(Math.floor(pr * scenes.length));
+      dots.forEach((d, k) => d.style.setProperty('--p', Math.min(1, Math.max(0, pr * scenes.length - k)).toFixed(3)));
     };
-    addEventListener('scroll', tick, { passive: true });
+    let queued = false;
+    addEventListener('scroll', () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; tick(); }); }, { passive: true });
     addEventListener('resize', tick);
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vids.forEach(v => { v.preload = 'auto'; }); io.disconnect(); } }, { rootMargin: '100% 0px' });
