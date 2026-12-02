@@ -21,14 +21,14 @@
 <link rel="preload" href="assets/fonts/frank-he.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/assistant-he.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,q){d.classList.add('js');q=new URLSearchParams(location.search).get('motion');if(q==='on'||(q!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('motion');if(d.classList.contains('motion')){try{if(!sessionStorage.getItem('ldy-intro'))d.classList.add('intro-on')}catch(e){}}})(document.documentElement)</script>
-<link rel="stylesheet" href="assets/site.css?v=14">
+<link rel="stylesheet" href="assets/site.css?v=15">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"LDY בית לתביעות רכב","alternateName":"LDY Vehicle Claims","description":"בית לתביעות רכב והחזרים מחברות הביטוח. ליווי אישי מרגע התאונה ועד קבלת התשלום.","url":"https://ldy.co.il/","telephone":"+972533902747","email":"support@ldy.co.il","image":"https://ldyclaims-lang.github.io/assets/img/og.png","logo":"https://ldyclaims-lang.github.io/ldy-logo.png","areaServed":{"@type":"Country","name":"IL"},"knowsLanguage":"he"}
 </script>
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/vendor/lenis.min.js"></script>
-<script defer src="assets/site.js?v=14"></script>
+<script defer src="assets/site.js?v=15"></script>
 <link rel="preload" as="image" href="assets/film/fm1.webp" media="(max-width:760px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/film/fd1.webp" media="(min-width:761px)" fetchpriority="high">
 </head>
@@ -77,7 +77,7 @@
 <div class="wrap hdr__in">
 <a class="logo" href="#top" aria-label="LDY, לראש העמוד"><img class="logo__img" src="assets/img/ldy-mark.webp" width="322" height="189" alt=""><span class="logo__mark">LDY</span><span class="logo__sub">בית לתביעות רכב</span></a>
 <nav class="nav" id="nav" aria-label="ניווט ראשי">
-<a href="#journey">מסלול התביעה</a>
+<a href="#dana">דנה</a>
 <a href="#services">השירותים שלנו</a>
 <a href="#process">איך זה עובד</a>
 <a href="#reviews">ביקורות</a>
@@ -98,6 +98,7 @@
 <section class="hero pres" id="top" aria-labelledby="hero-title">
 <div class="wrap pres__in">
 <div class="pres__copy">
+<a class="pres__dana" href="#dana"><img src="assets/img/dana-avatar.webp" width="160" height="160" alt=""><span><strong>דנה מלווה אתכם אישית</strong>מהתאונה ועד קבלת התשלום</span></a>
 <h1 id="hero-title" class="hero__title"><span class="ln"><span>הבית שלך לתביעות רכב</span></span><span class="ln ln--2"><span>והחזרים מחברות הביטוח</span></span></h1>
 <div class="story" id="story">
 <ol class="story__steps">
@@ -139,6 +140,22 @@
 </div>
 </section>
 
+<section class="sec how" id="process" aria-labelledby="process-title">
+<div class="wrap">
+<header class="sec__head how__head">
+<h2 id="process-title">איך זה עובד, בארבעה צעדים</h2>
+<p>אתם מספרים מה קרה. דנה וצוות LDY מטפלים בשאר ומעדכנים אתכם.</p>
+</header>
+<ol class="how__steps">
+<li><span class="how__n" aria-hidden="true">1</span><h3>מספרים לדנה מה קרה</h3><p>בטופס, בוואטסאפ או בטלפון. מוסיפים תמונות ומסמכים אם יש.</p></li>
+<li><span class="how__n" aria-hidden="true">2</span><h3>חותמים על ייפוי כוח דיגיטלי</h3><p>כך LDY יכולה לפעול בשמכם. אפשר לדבר עם הצוות לפני החתימה.</p></li>
+<li><span class="how__n" aria-hidden="true">3</span><h3>דנה מדברת עם חברת הביטוח</h3><p>ריכוז המסמכים, ותיאום שמאי ומוסך לפי הצורך. אתם מקבלים עדכונים.</p></li>
+<li><span class="how__n" aria-hidden="true">4</span><h3>התשלום מגיע אליכם</h3><p>כשהתביעה מאושרת, חברת הביטוח מעבירה את התשלום.</p></li>
+</ol>
+<div class="how__cta"><a class="btn btn--gold" href="#claim"><span>פתיחת תביעת רכב</span></a><p>כדאי להכין רישיון רכב, תמונות מהאירוע ופרטי הביטוח, אם יש.</p></div>
+</div>
+</section>
+
 <section class="insurers" id="insurers" aria-labelledby="ins-title">
 <div class="wrap insurers__in">
 <h2 id="ins-title" class="insurers__title">קשר ישיר עם חברות הביטוח בישראל</h2>
@@ -149,42 +166,6 @@
 <li><img src="assets/img/insurer-4.webp" alt="הפניקס" width="270" height="120" loading="lazy"></li>
 <li><img src="assets/img/insurer-5.webp" alt="הכשרה חברה לביטוח" width="433" height="120" loading="lazy"></li>
 </ul>
-</div>
-</section>
-
-<section class="sec journey" id="journey" aria-labelledby="journey-title">
-<div class="wrap journey__grid">
-<header class="sec__head">
-<h2 id="journey-title" data-split>מהפנייה ועד קבלת התשלום</h2>
-<p data-reveal>דנה וצוות LDY מרכזים את כל הטיפול בתביעת הרכב. כך נראה המסלול, תחנה אחרי תחנה.</p>
-</header>
-<div class="journey__stage" aria-hidden="true"></div>
-<div class="cine__hud" aria-hidden="true"><p class="cine__n"><b id="cine-n">01</b><small> / 05</small></p><p class="cine__bar"><i id="cine-bar"></i></p><p class="cine__tip">גוללים כדי להתקדם</p></div>
-<ol class="thread">
-<li class="thread__line" aria-hidden="true"><i></i></li>
-<li class="stop">
-<span class="stop__node"><svg class="ic" aria-hidden="true"><use href="#i-third"/></svg></span>
-<div class="stop__body"><p class="stop__k">התאונה</p><h3>קרתה תאונה. מכאן אנחנו איתכם.</h3><p>עברתם תאונה והרכב נפגע? דנה וצוות LDY מלווים אתכם כבר מרגע התאונה.</p></div>
-</li>
-<li class="stop">
-<span class="stop__node"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></span>
-<div class="stop__body"><p class="stop__k">תיעוד</p><h3>מתעדים את הנזק</h3><p>מספרים לדנה מה קרה ומוסיפים תמונות אם יש.</p><p class="stop__aside">כדאי להכין רישיון רכב, תמונות מהאירוע ופרטי הביטוח, אם יש.</p></div>
-</li>
-<li class="stop">
-<span class="stop__node"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span>
-<div class="stop__body"><p class="stop__k">פתיחת תיק</p><h3>דנה וצוות LDY פותחים תיק</h3><p>דנה והצוות עושים סדר בפרטים ומסבירים מה צריך להכין. פרטי האירוע והמסמכים מרוכזים במקום אחד.</p></div>
-</li>
-<li class="stop">
-<span class="stop__node"><svg class="ic" aria-hidden="true"><use href="#i-building"/></svg></span>
-<div class="stop__body"><p class="stop__k">מול הביטוח</p><h3>אנחנו מדברים ישירות עם הביטוח</h3><p>דנה וצוות LDY מרכזים את הטיפול מול הביטוח והגורמים הרלוונטיים ומעדכנים אתכם.</p>
-<ul class="ticks"><li>ריכוז והעברת מסמכי התביעה</li><li>קשר ישיר עם חברות הביטוח בישראל</li><li>תיאום שמאי ומוסך לפי הצורך</li></ul></div>
-</li>
-<li class="stop stop--paid">
-<span class="stop__node"><svg class="ic" aria-hidden="true"><use href="#i-paid"/></svg></span>
-<div class="stop__body"><p class="stop__k">קבלת תשלום</p><h3>חברת הביטוח העבירה את התשלום</h3><p>הכסף מגיע לחשבון הלקוח, ודנה מלווה אותו עד קבלת התשלום.</p>
-<p class="receipt"><span>התקבל מחברת הביטוח</span><bdi dir="ltr" class="receipt__sum">₪<span data-count="40000">40,000</span></bdi><small>סכום להמחשה</small></p></div>
-</li>
-</ol>
 </div>
 </section>
 
@@ -205,28 +186,6 @@
 </div>
 </section>
 
-<div class="marq" aria-hidden="true"><div class="marq__row"><span>מהתאונה ועד התשלום</span><i></i><span>דנה מחזיקה את החוט</span><i></i></div></div>
-
-<section class="sec process" id="process" aria-labelledby="process-title">
-<div class="wrap process__grid">
-<div class="process__copy">
-<h2 id="process-title" data-split>מהפנייה הראשונה לטיפול בתביעה</h2>
-<ol class="steps">
-<li class="is-on"><span class="steps__n" aria-hidden="true">1</span><div><h3>ממלאים את פרטי התביעה</h3><p>מוסיפים פרטי קשר, מידע על הביטוח ותיאור האירוע. אפשר לצרף תמונות ומסמכים שכבר יש ברשותכם.</p></div></li>
-<li><span class="steps__n" aria-hidden="true">2</span><div><h3>ממשיכים לייפוי כוח</h3><p>אחרי הגשת הטופס הפעיל, עוברים לחתימה דיגיטלית כדי ש־LDY תוכל לפעול מול הגורמים הרלוונטיים בשמכם. אפשר לדבר עם הצוות לפני החתימה.</p></div></li>
-<li><span class="steps__n" aria-hidden="true">3</span><div><h3>LDY מתאמת ומעדכנת</h3><p>דנה והצוות מרכזים את הטיפול מול הביטוח, השמאי והמוסך לפי הצורך. כשהתביעה מאושרת, חברת הביטוח מעבירה את התשלום.</p></div></li>
-</ol>
-</div>
-<div class="deck" aria-label="תיק תביעת רכב, המחשה">
-<p class="deck__tag">תיק תביעת רכב <span>המחשה</span></p>
-<div class="deck__stack">
-<article class="sheet"><p class="sheet__head"><span>LDY</span><span>פתיחת פנייה</span></p><h3>מה קרה לרכב?</h3><ul class="ticks"><li>תיאור קצר של האירוע</li><li>פרטי קשר להמשך</li></ul></article>
-<article class="sheet"><p class="sheet__head"><span>LDY</span><span>בדיקת הפרטים</span></p><h3>מה צריך להכין?</h3><ul class="ticks"><li>תיעוד הנזק, ככל שקיים</li><li>מסמכים בהתאם למקרה</li></ul></article>
-<article class="sheet"><p class="sheet__head"><span>LDY</span><span>המשך טיפול</span></p><h3>LDY מול חברת הביטוח</h3><ul class="ticks"><li>קשר ישיר עם חברת הביטוח</li><li>עדכונים על המשך הטיפול</li></ul></article>
-</div>
-</div>
-</div>
-</section>
 
 <section class="sec reviews" id="reviews" aria-labelledby="reviews-title">
 <div class="wrap">
@@ -375,7 +334,7 @@
 </div>
 </section>
 </main>
-<a class="wa-fab" href="https://wa.me/972523741419?text=%D7%94%D7%99%D7%99%20LDY%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%A2%D7%96%D7%A8%D7%94" rel="noopener" aria-label="שליחת הודעת וואטסאפ ל־LDY"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span>וואטסאפ</span></a>
+<a class="wa-fab" href="https://wa.me/972523741419?text=%D7%94%D7%99%D7%99%20LDY%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%A2%D7%96%D7%A8%D7%94" rel="noopener" aria-label="שליחת הודעת וואטסאפ ל־LDY"><img src="assets/img/dana-avatar.webp" width="160" height="160" alt="" loading="lazy"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span>וואטסאפ לדנה</span></a>
 
 <footer class="ftr">
 <div class="wrap ftr__in">
