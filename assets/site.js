@@ -69,143 +69,254 @@
 
   /* ---------- the claim film: autoplay in the hero, scroll-driven in the journey ---------- */
   const fmtN = new Intl.NumberFormat('en-US');
-  function skyline(path) {
-    let d = '', x = -60, seed = 11;
-    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
-    while (x < 1340) {
-      const w = 26 + rnd() * 46, h = 34 + rnd() * 120;
-      d += `M${x.toFixed(0)} 300v${(-h).toFixed(0)}h${w.toFixed(0)}v${h.toFixed(0)}Z`;
-      x += w + 6 + rnd() * 20;
+  const filmSrc = ($('.film__svg') || {}).outerHTML || '';
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs, parent) => {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    parent.append(e);
+    return e;
+  };
+  const rng = seed => () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  function city(g, seed, x0, x1, hmin, hmax, fill, lit) {
+    g.textContent = '';
+    const r = rng(seed);
+    let d = '', w = '', x = x0;
+    while (x < x1) {
+      const bw = 26 + r() * 46, h = hmin + r() * (hmax - hmin);
+      d += `M${Math.round(x)} 300v${-Math.round(h)}h${Math.round(bw)}v${Math.round(h)}Z`;
+      if (lit) for (let wy = 300 - h + 10; wy < 288; wy += 14) for (let wx = x + 6; wx < x + bw - 8; wx += 12) if (r() > 0.6) w += `M${Math.round(wx)} ${Math.round(wy)}h5v7h-5Z`;
+      x += bw + 6 + r() * 20;
     }
-    path.setAttribute('d', d);
+    mk('path', { d, fill }, g);
+    if (lit) mk('path', { d: w, fill: '#E7C983', opacity: 0.4 }, g);
   }
-  function buildFilm(P, loop) {
-    const W = `#${P}-world`;
-    const q = sel => [].concat(sel).map(x => x[0] === '.' ? `${W} ${x}` : x.replace(/#f-/g, `#${P}-`));
-    const world = $(W), skyG = $(`#${P}-sky`), amount = $(`#${P}-amount`);
-    const dash = { strokeDasharray: 1, strokeDashoffset: 1 };
-    const C = '50% 50%';
-    const camX = c => 300 - c;
 
-    gsap.set(world, { x: camX(1730), opacity: 1 });
-    gsap.set(skyG, { x: camX(1730) * 0.3 });
+  function buildFilm(P, loop) {
+    const W = `#${P}-cam`;
+    const q = sel => [].concat(sel).flatMap(x => x[0] === '.' ? [`${W} ${x}`, `#${P}-cell ${x}`] : [x.replace(/#f-/g, `#${P}-`)]);
+    const el = n => $(`#${P}-${n}`);
+    const cam = el('cam'), world = el('world'), far = el('far'), mid = el('mid'), fore = el('fore'), amount = el('amount');
+    const C = '50% 50%';
+    const dash = { strokeDasharray: 1, strokeDashoffset: 1 };
+    const r = rng(7);
+    const rr = (a, b) => a + r() * (b - a);
+
+    /* generated scenery and particles */
+    city(far, 11, -80, 1000, 40, 150, '#0F2545', false);
+    city(mid, 29, -140, 1500, 24, 96, '#142E55', true);
+    const stars = el('stars'); stars.textContent = '';
+    for (let i = 0; i < 44; i++) mk('circle', { cx: rr(60, 540).toFixed(0), cy: rr(72, 230).toFixed(0), r: rr(0.5, 1.6).toFixed(1), class: 'f-star', style: `animation-delay:${rr(0, 3.4).toFixed(2)}s` }, stars);
+    const fill = (name, n, make) => { const g = el(name); g.textContent = ''; return Array.from({ length: n }, (_, i) => make(g, i)); };
+    const shards = fill('shards', 18, (g, i) => mk('path', { d: i % 2 ? 'M0-5l4 7-7 1Z' : 'M-4-3h8l-3 7Z', fill: i % 3 ? '#DCE6F2' : '#F8E6B0' }, g));
+    const smoke = fill('smoke', 7, g => mk('circle', { r: 11 }, g));
+    const CONF = ['#E7C983', '#C9A24B', '#FFFFFF', '#4CC79A', '#F8E6B0'];
+    const conf = fill('conf', 34, (g, i) => mk('rect', { x: -3, y: -5, width: 6, height: 10, rx: 1.5, fill: CONF[i % 5] }, g));
+
+    /* camera: pan (c = world x at screen centre), zoom, vertical offset, with parallax layers */
+    const camSet = (c, z, y) => {
+      const x = 300 - c;
+      gsap.set(world, { x, y }); gsap.set(fore, { x: x * 1.5, y }); gsap.set(mid, { x: x * 0.5, y: y * 0.5 }); gsap.set(far, { x: x * 0.2, y: y * 0.2 });
+      gsap.set(cam, { svgOrigin: '300 238', scale: z });
+    };
+    camSet(1764, 0.94, 0);
+
     gsap.set(q('#f-mine'), { x: 1640, y: 300, opacity: 1 });
-    gsap.set(q('#f-other'), { x: 2180, y: 300, opacity: 1 });
-    gsap.set(q(['#f-dent', '#f-th1', '#f-th2', '#f-th3', '#f-folder-back', '.f-tick', '#f-bld-lines path', '#f-card-tick']), dash);
-    gsap.set(q(['#f-th1', '#f-th2', '#f-folder']), { opacity: 1 });
-    gsap.set(q('#f-burst'), { x: 1746, y: 262, scale: 0, opacity: 1, transformOrigin: C });
-    gsap.set(q('#f-finder'), { x: 1700, y: 258, scale: 1.5, opacity: 0, transformOrigin: C });
-    gsap.set(q('#f-photo'), { x: 1700, y: 258, scale: 0, rotation: -8, opacity: 1, transformOrigin: C });
+    gsap.set(q('#f-other'), { x: 2340, y: 300, opacity: 1 });
+    gsap.set(q(['#f-skid', '#f-th1', '#f-th2', '#f-th3', '#f-th1g', '#f-th2g', '#f-th3g', '#f-folder-back', '.f-tick', '#f-bld-lines path', '#f-card-tick']), dash);
+    gsap.set(q(['.f-speed', '.f-haz', '#f-dent', '#f-smoke circle', '#f-shards path', '#f-conf rect', '#f-cap3', '#f-bld text', '#f-wins rect', '#f-bld-fill', '.f-pulse', '#f-doc2', '#f-doc3', '#f-folder-front', '#f-env', '#f-card', '#f-rays', '.f-coin', '#f-comet', '#f-flash', '.f-focus']), { opacity: 0 });
+    gsap.set(q('#f-dent'), { scale: 0.5, transformOrigin: '100% 50%' });
+    gsap.set(q('.f-wheel'), { transformOrigin: C });
+    gsap.set(q('#f-ring'), { scale: 0, opacity: 1, transformOrigin: C });
+    gsap.set(q('#f-ring2'), { scale: 0, opacity: 1, transformOrigin: C });
+    gsap.set(q('#f-burst'), { x: 1748, y: 262, scale: 0, opacity: 1, transformOrigin: C });
+    gsap.set(q(['#f-smoke circle']), { x: 1752, y: 272, scale: 0.4, transformOrigin: C });
+    gsap.set(q('#f-shards path'), { x: 1748, y: 262, transformOrigin: C });
+    gsap.set(q('#f-pics'), { opacity: 1 });
+    gsap.set(q('.f-ph'), { x: 1716, y: 246, scale: 0, transformOrigin: C });
+    gsap.set(q('#f-cell'), { x: 446, y: 590, rotation: 10, opacity: 1, transformOrigin: C });
     gsap.set(q('#f-folder-back'), { fillOpacity: 0 });
-    gsap.set(q('#f-folder-front'), { opacity: 0, y: 24 });
-    gsap.set(q(['#f-doc2', '#f-doc3']), { opacity: 0, y: -80 });
+    gsap.set(q('#f-folder-front'), { y: 24 });
+    gsap.set(q(['#f-doc2', '#f-doc3']), { y: -80 });
     gsap.set(q('#f-dana'), { scale: 0, transformOrigin: C });
-    gsap.set(q(['#f-cap3', '#f-bld text', '#f-wins rect']), { opacity: 0 });
-    gsap.set(q('#f-env'), { x: 1130, y: 250, opacity: 0, transformOrigin: C });
-    gsap.set(q('#f-bub1'), { x: 1014, y: 214, scale: 0, opacity: 1, transformOrigin: '70% 100%' });
-    gsap.set(q('#f-bub2'), { x: 902, y: 232, scale: 0, opacity: 1, transformOrigin: '30% 100%' });
-    gsap.set(q('#f-stamp'), { x: 800, y: 150, scale: 2.6, rotation: -12, opacity: 0, transformOrigin: C });
+    gsap.set(q('.f-pulse'), { transformOrigin: C });
+    gsap.set(q('#f-env'), { x: 1130, y: 250, transformOrigin: C });
+    gsap.set(q('#f-bub1'), { x: 1010, y: 212, scale: 0, opacity: 1, transformOrigin: '70% 100%' });
+    gsap.set(q('#f-bub2'), { x: 898, y: 230, scale: 0, opacity: 1, transformOrigin: '30% 100%' });
+    gsap.set(q('#f-stamp'), { x: 740, y: 208, scale: 3, rotation: -12, opacity: 0, transformOrigin: C });
     gsap.set(q('#f-coins'), { opacity: 1 });
-    gsap.set(q('.f-coin'), { x: 680, y: 300, opacity: 0 });
-    gsap.set(q('#f-sparks'), { opacity: 0, scale: 0.55, transformOrigin: C });
-    gsap.set(q('#f-card'), { opacity: 0, scale: 0.72, transformOrigin: C });
-    gsap.set(q('#f-flash'), { opacity: 0 });
+    gsap.set(q('.f-coin'), { x: 680, y: 300 });
+    gsap.set(q('#f-rays'), { scale: 0.5, transformOrigin: C });
+    gsap.set(q('#f-card'), { scaleX: 0.1, scaleY: 0.7, transformOrigin: C });
+    gsap.set(q('#f-conf rect'), { x: 280, y: 196, transformOrigin: C });
+    gsap.set(q('#f-bar1'), { y: -27, opacity: 1 });
+    gsap.set(q('#f-bar2'), { y: 27, opacity: 1 });
+    gsap.set(q('#f-fade'), { opacity: loop ? 1 : 0 });
     const count = { v: 0 };
     const paint = () => { amount.textContent = '₪' + fmtN.format(Math.round(count.v)); };
     paint();
 
-    const tl = gsap.timeline({ paused: true, repeat: loop ? -1 : 0, repeatDelay: 0.25, defaults: { ease: EASE } });
-    const cam = (c, dur, at) => tl
-      .to(world, { x: camX(c), duration: dur, ease: 'power2.inOut' }, at)
-      .to(skyG, { x: camX(c) * 0.3, duration: dur, ease: 'power2.inOut' }, at);
-    const draw = (t, dur, at) => tl.to(q(t), { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut' }, at);
+    const tl = gsap.timeline({ paused: true, repeat: loop ? -1 : 0, repeatDelay: 0.2, defaults: { ease: EASE } });
+    const camTo = (c, z, y, dur, at, ease = 'power2.inOut') => {
+      const x = 300 - c;
+      tl.to(world, { x, y, duration: dur, ease }, at).to(fore, { x: x * 1.5, y, duration: dur, ease }, at)
+        .to(mid, { x: x * 0.5, y: y * 0.5, duration: dur, ease }, at).to(far, { x: x * 0.2, y: y * 0.2, duration: dur, ease }, at)
+        .to(cam, { scale: z, duration: dur, ease }, at);
+    };
+    const shake = (amp, at, dur = 0.5) => tl.to(cam, { keyframes: { x: [0, -amp, amp * 0.8, -amp * 0.55, amp * 0.3, 0], y: [0, amp * 0.7, -amp * 0.5, amp * 0.3, -amp * 0.15, 0] }, duration: dur, ease: 'none' }, at);
+    /* move things along a thread path */
+    const along = (els, pathName, dur, at, { ease = 'power2.inOut', stagger = 0, lift = 0 } = {}) => {
+      const path = el(pathName), len = path.getTotalLength();
+      $$(q(els).join(',')).forEach((node, i) => {
+        const o = { p: 0 };
+        tl.to(o, { p: 1, duration: dur, ease, onUpdate() { const pt = path.getPointAtLength(o.p * len); gsap.set(node, { x: pt.x, y: pt.y - lift }); } }, at + i * stagger);
+      });
+    };
+    const thread = (n, dur, at) => {
+      tl.to(q([`#f-th${n}`, `#f-th${n}g`]), { strokeDashoffset: 0, duration: dur, ease: 'power2.inOut' }, at)
+        .to(q('#f-comet'), { opacity: 1, duration: 0.15, ease: 'none' }, at)
+        .to(q('#f-comet'), { opacity: 0, duration: 0.25, ease: 'none' }, at + dur - 0.05);
+      along('#f-comet', `th${n}`, dur, at);
+    };
+    const flash = (v, at, out = 0.4) => tl.to(q('#f-flash'), { opacity: v, duration: 0.05, ease: 'none' }, at).to(q('#f-flash'), { opacity: 0, duration: out, ease: 'power2.out' }, at + 0.05);
 
-    // 1 — the accident
+    /* 1 — stopped at a red light, hit from behind */
     tl.addLabel('s0', 0);
-    if (loop) tl.fromTo(world, { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'none' }, 0);
-    tl.to(q('#f-other'), { x: 1850, duration: 1.15, ease: 'power2.in' }, 0.25)
-      .to(q('#f-burst'), { scale: 1.25, duration: 0.22, ease: 'power4.out' }, 1.4)
-      .to(q('#f-burst'), { opacity: 0, scale: 1.7, duration: 0.35, ease: 'power1.in' }, 1.62)
-      .to(q('#f-mine'), { x: 1612, rotation: -2.5, duration: 0.16, ease: 'power3.out', transformOrigin: '50% 100%' }, 1.4)
-      .to(q('#f-mine'), { x: 1624, rotation: 0, duration: 0.9, ease: 'elastic.out(1,.45)' }, 1.56)
-      .to(q('#f-other'), { x: 1866, duration: 0.5, ease: 'power2.out' }, 1.4)
-      .to(world, { keyframes: { y: [0, -7, 5, -3, 0] }, duration: 0.45, ease: 'none' }, 1.4)
-      .to(q('#f-flash'), { opacity: 0.35, duration: 0.05, ease: 'none' }, 1.4)
-      .to(q('#f-flash'), { opacity: 0, duration: 0.3, ease: 'none' }, 1.45);
-    draw('#f-dent', 0.4, 1.55);
-    tl.to(q('#f-other'), { opacity: 0.25, x: 1905, duration: 0.9, ease: 'power2.inOut' }, 2.0);
+    if (loop) tl.to(q('#f-fade'), { opacity: 0, duration: 0.6, ease: 'none' }, 0);
+    tl.to(q('#f-mine .f-body'), { y: -1.2, duration: 0.11, repeat: 11, yoyo: true, ease: 'sine.inOut' }, 0.1)
+      .to(q('#f-other'), { x: 2010, duration: 0.85, ease: 'power1.in' }, 0.3)
+      .to(q('#f-other .f-wheel'), { rotation: -900, duration: 0.85, ease: 'power1.in' }, 0.3)
+      .to(q('.f-speed'), { opacity: 0.8, duration: 0.25, ease: 'none' }, 0.35)
+      .to(q('.f-speed'), { opacity: 0, duration: 0.2, ease: 'none' }, 1.1)
+      .to(q('#f-other'), { x: 1856, duration: 0.45, ease: 'power1.out' }, 1.15)
+      .to(q('#f-other .f-body'), { rotation: 2.5, transformOrigin: '0% 100%', duration: 0.2 }, 1.15)
+      .to(q('#f-skid'), { strokeDashoffset: 0, duration: 0.45, ease: 'power1.out' }, 1.15)
+      .to(q('#f-bar1'), { y: 0, duration: 0.5 }, 0.9).to(q('#f-bar2'), { y: 0, duration: 0.5 }, 0.9);
+    camTo(1748, 1.24, -18, 1.3, 0.3, 'power2.in');
+    flash(0.6, 1.6);
+    shake(11, 1.6, 0.6);
+    tl.to(cam, { scale: 1.36, duration: 0.1, ease: 'power2.out' }, 1.6).to(cam, { scale: 1.2, duration: 0.7, ease: 'power2.out' }, 1.7)
+      .to(q('#f-burst'), { scale: 1.3, duration: 0.2, ease: 'power4.out' }, 1.6)
+      .to(q('#f-burst'), { opacity: 0, scale: 1.9, duration: 0.35, ease: 'power1.in' }, 1.8)
+      .to(q('#f-ring'), { scale: 9, opacity: 0, duration: 0.7, ease: 'power2.out' }, 1.6)
+      .to(q('#f-mine'), { x: 1606, rotation: -3, duration: 0.14, ease: 'power3.out', transformOrigin: '50% 100%' }, 1.6)
+      .to(q('#f-mine'), { x: 1624, rotation: 0, duration: 1, ease: 'elastic.out(1,.4)' }, 1.74)
+      .to(q('#f-mine .f-wheel'), { rotation: -40, duration: 0.5 }, 1.6)
+      .to(q('#f-dent'), { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(3)' }, 1.62)
+      .to(q('#f-other'), { x: 1874, duration: 0.6, ease: 'power2.out' }, 1.6)
+      .to(q('#f-other .f-body'), { rotation: 0, duration: 0.5, ease: 'elastic.out(1,.5)' }, 1.6)
+      .to(q('#f-other .f-beam'), { opacity: 0.25, duration: 0.08, repeat: 5, yoyo: true, ease: 'none' }, 1.62)
+      .to(q('.f-haz'), { opacity: 1, duration: 0.24, repeat: 13, yoyo: true, ease: 'steps(1)' }, 2.05);
+    shards.forEach(s => {
+      const vx = rr(-150, 110), up = rr(30, 120), d = rr(0.7, 1.15);
+      tl.to(s, { opacity: 1, duration: 0.01 }, 1.6)
+        .to(s, { x: 1748 + vx, rotation: rr(-540, 540), duration: d, ease: 'power1.out' }, 1.6)
+        .to(s, { y: 262 - up, duration: d * 0.4, ease: 'power2.out' }, 1.6)
+        .to(s, { y: 300, duration: d * 0.6, ease: 'power2.in' }, 1.6 + d * 0.4)
+        .to(s, { opacity: 0, duration: 0.3, ease: 'none' }, 1.6 + d);
+    });
+    smoke.forEach((s, i) => {
+      const at = 1.66 + i * 0.13;
+      tl.to(s, { opacity: 0.34, duration: 0.25, ease: 'none' }, at)
+        .to(s, { x: 1752 + rr(-36, 44), y: rr(150, 205), scale: rr(2, 3.4), duration: 1.7, ease: 'power1.out' }, at)
+        .to(s, { opacity: 0, duration: 1.1, ease: 'none' }, at + 0.6);
+    });
+    tl.to(q('#f-other'), { opacity: 0.35, x: 1930, duration: 0.9, ease: 'power2.inOut' }, 2.2)
+      .to(q('#f-bar1'), { y: -27, duration: 0.5 }, 2.4).to(q('#f-bar2'), { y: 27, duration: 0.5 }, 2.4);
 
-    // 2 — photographing the damage
-    tl.addLabel('s1', 2.7);
-    cam(1694, 0.9, 2.7);
-    tl.to(q('#f-finder'), { opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.6)' }, 2.8)
-      .to(q('#f-finder circle'), { opacity: 0.2, repeat: 3, yoyo: true, duration: 0.14, ease: 'none' }, 3.1)
-      .to(q('#f-flash'), { opacity: 0.9, duration: 0.06, ease: 'none' }, 3.6)
-      .to(q('#f-flash'), { opacity: 0, duration: 0.5, ease: 'power2.out' }, 3.66)
-      .to(q('#f-photo'), { scale: 1, y: 236, duration: 0.55, ease: 'back.out(2)' }, 3.66)
-      .to(q('#f-finder'), { opacity: 0, scale: 0.9, duration: 0.3 }, 3.9);
+    /* 2 — photographing the damage */
+    tl.addLabel('s1', 2.9);
+    camTo(1672, 1.42, -20, 0.9, 2.9);
+    tl.to(q('#f-cell'), { y: 286, rotation: -5, duration: 0.7, ease: 'back.out(1.3)' }, 3.0)
+      .to(q('.f-rec'), { opacity: 0.2, duration: 0.2, repeat: 5, yoyo: true, ease: 'none' }, 3.2)
+      .fromTo(q('.f-focus'), { scale: 2.2, opacity: 0, transformOrigin: C }, { scale: 1, opacity: 1, duration: 0.45, ease: 'power3.out' }, 3.45)
+      .to(q('.f-shut'), { scale: 0.7, transformOrigin: C, duration: 0.1, repeat: 1, yoyo: true, ease: 'none' }, 3.95);
+    flash(0.92, 4.02, 0.5);
+    [[1668, 208, -11], [1704, 198, 3], [1740, 210, 12]].forEach(([x, y, rot], i) => {
+      tl.to($$(`${W} .f-ph`)[i], { x, y, rotation: rot, scale: 1, duration: 0.5, ease: 'back.out(2)' }, 4.08 + i * 0.09);
+    });
+    tl.to(q('.f-focus'), { opacity: 0, duration: 0.2 }, 4.1)
+      .to(q('#f-cell'), { y: 600, rotation: 10, duration: 0.5, ease: 'power2.in' }, 4.55);
 
-    // 3 — Dana opens the case file
-    tl.addLabel('s2', 4.7);
-    cam(1226, 1.5, 4.7);
-    draw('#f-th1', 1.25, 4.75);
-    tl.to(q('#f-photo'), { x: 1200, rotation: 6, duration: 1.4, ease: 'power2.inOut' }, 4.75)
-      .to(q('#f-photo'), { keyframes: { y: [236, 150, 126] }, duration: 1.4, ease: 'power1.inOut' }, 4.75);
-    draw('#f-folder-back', 0.9, 5.2);
-    tl.to(q('#f-folder-back'), { fillOpacity: 1, duration: 0.3 }, 5.9)
-      .to(q('#f-folder-front'), { opacity: 1, y: 0, duration: 0.55, ease: 'back.out(1.4)' }, 6.0)
-      .to(q('#f-photo'), { y: 236, scale: 0.8, rotation: 0, duration: 0.45, ease: 'power2.in' }, 6.3)
-      .to(q('#f-photo'), { opacity: 0, duration: 0.1 }, 6.68)
-      .to(q('#f-doc2'), { opacity: 1, y: 0, duration: 0.55, ease: 'back.out(1.3)' }, 6.45)
-      .to(q('#f-doc3'), { opacity: 1, y: 0, duration: 0.55, ease: 'back.out(1.3)' }, 6.6)
-      .to(q('#f-dana'), { scale: 1, duration: 0.7, ease: 'back.out(2.2)' }, 6.7)
-      .to(q('.f-tick'), { strokeDashoffset: 0, duration: 0.3, stagger: 0.2, ease: 'power2.out' }, 7.0)
-      .to(q('#f-cap3'), { opacity: 1, duration: 0.4 }, 7.1);
+    /* 3 — Dana opens the case file */
+    tl.addLabel('s2', 5.2);
+    camTo(1470, 0.96, 0, 0.8, 5.2, 'power2.in');
+    camTo(1228, 1.22, -8, 1.0, 6.0, 'power2.out');
+    thread(1, 1.5, 5.25);
+    tl.to(q('.f-ph'), { x: 1690, y: 228, rotation: 0, scale: 0.8, duration: 0.3, stagger: 0.08, ease: 'power2.in' }, 5.2);
+    along('.f-ph', 'th1', 1.25, 5.5, { stagger: 0.1, lift: 22 });
+    tl.to(q('#f-folder-back'), { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 6.2)
+      .to(q('#f-folder-back'), { fillOpacity: 1, duration: 0.3 }, 6.85)
+      .to(q('#f-folder-front'), { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.4)' }, 6.95)
+      .to(q('.f-ph'), { x: 1226, y: 240, scale: 0.5, duration: 0.35, stagger: 0.1, ease: 'power2.in' }, 7.0)
+      .to(q('.f-ph'), { opacity: 0, duration: 0.08, stagger: 0.1, ease: 'none' }, 7.3)
+      .to(q('#f-folder-front'), { scale: 1.04, transformOrigin: C, duration: 0.12, repeat: 5, yoyo: true, ease: 'sine.inOut' }, 7.3)
+      .to(q('#f-doc2'), { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.3)' }, 7.35)
+      .to(q('#f-doc3'), { opacity: 1, y: 0, duration: 0.5, ease: 'back.out(1.3)' }, 7.5)
+      .to(q('#f-dana'), { scale: 1, duration: 0.7, ease: 'back.out(2.2)' }, 7.6)
+      .fromTo(q('.f-pulse'), { scale: 1, opacity: 0.8 }, { scale: 2.5, opacity: 0, duration: 1, stagger: 0.35, ease: 'power2.out', immediateRender: false }, 7.85)
+      .to(q('.f-tick'), { strokeDashoffset: 0, duration: 0.3, stagger: 0.2, ease: 'power2.out' }, 7.9)
+      .to(q('#f-cap3'), { opacity: 1, duration: 0.4 }, 8.0);
 
-    // 4 — with the insurer
-    tl.addLabel('s3', 8.2);
-    cam(884, 1.5, 8.2);
-    draw('#f-th2', 1.3, 8.25);
-    tl.to(q('#f-env'), { opacity: 1, duration: 0.15 }, 8.25)
-      .to(q('#f-env'), { x: 800, duration: 1.35, ease: 'power2.inOut' }, 8.25)
-      .to(q('#f-env'), { keyframes: { y: [250, 262, 300] }, duration: 1.35, ease: 'power1.inOut' }, 8.25)
-      .to(q('#f-env'), { opacity: 0, scale: 0.4, duration: 0.2 }, 9.6)
-      .to(q('#f-bld-lines path'), { strokeDashoffset: 0, duration: 0.8, stagger: 0.15, ease: 'power2.inOut' }, 8.6)
-      .to(q('#f-bld text'), { opacity: 1, duration: 0.4 }, 9.5)
-      .to(q('#f-wins rect'), { opacity: 1, duration: 0.2, stagger: 0.07 }, 9.65)
-      .to(q('#f-bub1'), { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, 9.8)
-      .to(q('#f-bub2'), { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, 10.3)
-      .to(q('#f-bub2 circle'), { y: -4, duration: 0.2, stagger: 0.09, repeat: 3, yoyo: true, ease: 'sine.inOut' }, 10.6)
-      .to(q('#f-bub1'), { scale: 1.12, duration: 0.18, repeat: 1, yoyo: true, ease: 'sine.inOut' }, 10.9)
-      .to(q(['#f-bub1', '#f-bub2']), { scale: 0, duration: 0.3, ease: 'back.in(2)' }, 11.45)
-      .to(q('#f-stamp'), { opacity: 1, scale: 1, duration: 0.28, ease: 'power4.in' }, 11.5)
-      .to(q('#f-bld'), { keyframes: { y: [0, 4, -2, 0] }, duration: 0.3, ease: 'none' }, 11.78);
+    /* 4 — with the insurer */
+    tl.addLabel('s3', 9.0);
+    camTo(1040, 0.96, 0, 0.8, 9.0, 'power2.in');
+    camTo(884, 1.12, 0, 0.9, 9.8, 'power2.out');
+    thread(2, 1.4, 9.05);
+    tl.to(q('#f-env'), { opacity: 1, duration: 0.15 }, 9.05);
+    along('#f-env', 'th2', 1.4, 9.05, { lift: 16 });
+    tl.to(q('#f-env'), { rotation: -8, duration: 0.35, repeat: 3, yoyo: true, ease: 'sine.inOut' }, 9.05)
+      .to(q('#f-env'), { opacity: 0, scale: 0.4, duration: 0.2 }, 10.4)
+      .to(q('#f-bld-lines path'), { strokeDashoffset: 0, duration: 0.8, stagger: 0.12, ease: 'power2.inOut' }, 9.5)
+      .to(q('#f-bld-fill'), { opacity: 1, duration: 0.5, ease: 'none' }, 10.1)
+      .to(q('#f-bld text'), { opacity: 1, duration: 0.4 }, 10.3)
+      .to(q('#f-wins rect'), { opacity: 1, duration: 0.18, stagger: { each: 0.05, from: 'end' } }, 10.4)
+      .to(q('#f-bub1'), { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, 10.7)
+      .to(q('#f-bub2'), { scale: 1, duration: 0.4, ease: 'back.out(2.2)' }, 11.15)
+      .to(q('#f-bub2 circle'), { y: -4, duration: 0.2, stagger: 0.09, repeat: 3, yoyo: true, ease: 'sine.inOut' }, 11.4)
+      .to(q('#f-bub1'), { scale: 1.14, duration: 0.18, repeat: 1, yoyo: true, ease: 'sine.inOut' }, 11.85)
+      .to(q(['#f-bub1', '#f-bub2']), { scale: 0, duration: 0.3, ease: 'back.in(2)' }, 12.3)
+      .to(q('#f-stamp'), { opacity: 1, scale: 1, duration: 0.26, ease: 'power4.in' }, 12.4)
+      .to(q('#f-ring2'), { scale: 9, opacity: 0, duration: 0.8, ease: 'power2.out' }, 12.66)
+      .to(q('#f-wins rect'), { fill: '#FFF6D6', duration: 0.12, repeat: 3, yoyo: true, stagger: 0.02, ease: 'none' }, 12.66)
+      .to(q('#f-bld'), { keyframes: { y: [0, 5, -2, 0] }, duration: 0.3, ease: 'none' }, 12.66);
+    shake(5, 12.66, 0.4);
 
-    // 5 — payment received
-    tl.addLabel('s4', 12.5);
-    cam(372, 1.5, 12.5);
-    draw('#f-th3', 1.2, 12.55);
-    tl.to(q('.f-coin'), { opacity: 1, duration: 0.1, stagger: 0.17 }, 12.9)
-      .to(q('.f-coin'), { x: 404, duration: 1, stagger: 0.17, ease: 'power1.inOut' }, 12.9)
-      .to(q('.f-coin'), { keyframes: { y: [300, 268, 236] }, duration: 1, stagger: 0.17, ease: 'power1.inOut' }, 12.9)
-      .to(q('.f-coin'), { opacity: 0, duration: 0.12, stagger: 0.17 }, 13.8)
-      .to(q('#f-card'), { opacity: 1, duration: 0.3, ease: 'none' }, 13.7)
-      .to(q('#f-card'), { scale: 1, duration: 0.8, ease: 'back.out(1.7)' }, 13.7);
-    draw('#f-card-tick', 0.4, 14.2);
-    tl.to(q('#f-sparks'), { opacity: 1, scale: 1.12, duration: 0.5, ease: 'power3.out' }, 14.15)
-      .to(q('#f-sparks'), { opacity: 0, scale: 1.3, duration: 0.6, ease: 'power1.in' }, 14.65)
-      .fromTo(count, { v: 0 }, { v: 40000, duration: 1.5, ease: 'power2.out', onUpdate: paint }, 14.1);
-    if (loop) tl.to(world, { opacity: 0, duration: 0.6, ease: 'none' }, 18.3);
-    else tl.to({}, { duration: 0.1 }, 16.4);
+    /* 5 — payment received */
+    tl.addLabel('s4', 13.4);
+    camTo(540, 0.96, 0, 0.7, 13.4, 'power2.in');
+    camTo(292, 1.1, 0, 0.9, 14.1, 'power2.out');
+    thread(3, 1.2, 13.45);
+    tl.to(q('.f-coin'), { opacity: 1, duration: 0.08, stagger: 0.1 }, 13.9);
+    along('.f-coin', 'th3', 0.9, 13.9, { stagger: 0.1, ease: 'power1.inOut' });
+    tl.to(q('.f-coin'), { rotation: 360, transformOrigin: C, duration: 0.9, stagger: 0.1, ease: 'none' }, 13.9)
+      .to(q('.f-coin'), { opacity: 0, scale: 0.4, transformOrigin: C, duration: 0.12, stagger: 0.1 }, 14.76)
+      .to(q('#f-rays'), { opacity: 0.11, scale: 1, duration: 0.7 }, 14.7)
+      .to(q('#f-rays'), { rotation: 150, duration: 4.4, ease: 'none' }, 14.7)
+      .to(q('#f-card'), { opacity: 1, duration: 0.2, ease: 'none' }, 14.7)
+      .to(q('#f-card'), { scaleX: 1, scaleY: 1, duration: 0.8, ease: 'back.out(1.8)' }, 14.7)
+      .to(q('#f-card-tick'), { strokeDashoffset: 0, duration: 0.4, ease: 'power2.inOut' }, 15.2)
+      .fromTo(count, { v: 0 }, { v: 40000, duration: 1.6, ease: 'power2.out', onUpdate: paint }, 15.1);
+    flash(0.25, 15.25, 0.5);
+    conf.forEach(c => {
+      const vx = rr(-210, 210), up = rr(40, 170), d = rr(1.3, 2.1);
+      tl.to(c, { opacity: 1, duration: 0.01 }, 15.25)
+        .to(c, { x: 280 + vx, rotation: rr(-720, 720), scaleX: rr(0.3, 1), duration: d, ease: 'power1.out' }, 15.25)
+        .to(c, { y: 196 - up, duration: d * 0.32, ease: 'power2.out' }, 15.25)
+        .to(c, { y: 196 + rr(120, 220), duration: d * 0.68, ease: 'power1.in' }, 15.25 + d * 0.32)
+        .to(c, { opacity: 0, duration: 0.35, ease: 'none' }, 15.25 + d - 0.35);
+    });
+    tl.to(q('#f-card'), { y: -5, duration: 1.1, repeat: 1, yoyo: true, ease: 'sine.inOut' }, 16.6);
+    if (loop) tl.to(q('#f-fade'), { opacity: 1, duration: 0.6, ease: 'none' }, 19.1);
+    else tl.to({}, { duration: 0.1 }, 17.6);
 
-    return { tl, paint, starts: ['s0', 's1', 's2', 's3', 's4'].map(l => tl.labels[l]), ends: [2.65, 4.65, 8.15, 12.45, 18.2] };
+    return { tl, paint, starts: ['s0', 's1', 's2', 's3', 's4'].map(l => tl.labels[l]), ends: [2.85, 5.15, 8.95, 13.35, 18.8] };
   }
   const sceneAt = (f) => { const t = f.tl.time(); let i = 0; f.starts.forEach((s, k) => { if (t >= s - 0.02) i = k; }); return i; };
 
   function heroFilm() {
     const root = $('#film');
     if (!root) return;
-    skyline($('#f-skyline'));
     if (!gsap) { root.classList.add('film--ready'); return; }
     const f = buildFilm('f', true), tl = f.tl;
     const chips = $$('.film__steps button', root);
@@ -249,12 +360,9 @@
   function cinema() {
     const sec = $('#journey'), host = $('.journey__stage'), src = $('.film__svg');
     if (!sec || !host || !src || !gsap || !ST || !motion) return false;
-    host.innerHTML = src.outerHTML
-      .replace(/id="f-/g, 'id="j-')
-      .replace(/id="(car|clip-dana|glow|film-t|film-d)"/g, 'id="j-$1"')
-      .replace(/#(car|clip-dana|glow)\b/g, '#j-$1')
+    host.innerHTML = filmSrc
+      .replace(/id="f-/g, 'id="j-').replace(/#f-/g, '#j-').replace(/id="film-/g, 'id="jfilm-')
       .replace('role="img" aria-labelledby="film-t film-d"', 'aria-hidden="true"');
-    skyline($('#j-skyline'));
     const f = buildFilm('j', false);
     sec.classList.add('journey--cine');
     const stops = $$('.stop', sec), num = $('#cine-n'), bar = $('#cine-bar');
