@@ -21,14 +21,14 @@
 <link rel="preload" href="assets/fonts/frank-he.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/assistant-he.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,q){d.classList.add('js');q=new URLSearchParams(location.search).get('motion');if(q==='on'||(q!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('motion');if(d.classList.contains('motion')){try{if(!sessionStorage.getItem('ldy-intro'))d.classList.add('intro-on')}catch(e){}}})(document.documentElement)</script>
-<link rel="stylesheet" href="assets/site.css?v=16">
+<link rel="stylesheet" href="assets/site.css?v=17">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"LDY בית לתביעות רכב","alternateName":"LDY Vehicle Claims","description":"בית לתביעות רכב והחזרים מחברות הביטוח. ליווי אישי מרגע התאונה ועד קבלת התשלום.","url":"https://ldy.co.il/","telephone":"+972533902747","email":"support@ldy.co.il","image":"https://ldyclaims-lang.github.io/assets/img/og.png","logo":"https://ldyclaims-lang.github.io/ldy-logo.png","areaServed":{"@type":"Country","name":"IL"},"knowsLanguage":"he"}
 </script>
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/vendor/lenis.min.js"></script>
-<script defer src="assets/site.js?v=16"></script>
+<script defer src="assets/site.js?v=17"></script>
 <link rel="preload" as="image" href="assets/film/fm1.webp" media="(max-width:760px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/film/fd1.webp" media="(min-width:761px)" fetchpriority="high">
 </head>
@@ -97,7 +97,7 @@
 <main id="main">
 <section class="hero pres" id="top" aria-labelledby="hero-title">
 <div class="wrap pres__in">
-<figure class="pres__host"><picture><source srcset="assets/img/dana.avif" type="image/avif"><source srcset="assets/img/dana.webp" type="image/webp"><img src="assets/img/dana.jpg" alt="דנה מ־LDY" width="360" height="400" fetchpriority="high"></picture><figcaption><strong>דנה</strong><span>מלווה אתכם אישית, מהתאונה ועד קבלת התשלום</span></figcaption></figure>
+<figure class="pres__host"><picture><source srcset="assets/img/dana-lg.webp" type="image/webp"><img src="assets/img/dana.jpg" alt="דנה אפרת מ־LDY" width="720" height="800" fetchpriority="high"></picture><figcaption><strong>דנה אפרת</strong><span>מלווה אתכם אישית, מהתאונה ועד קבלת התשלום</span></figcaption></figure>
 <div class="pres__copy">
 <h1 id="hero-title" class="hero__title"><span class="ln"><span>הבית שלך לתביעות רכב</span></span><span class="ln ln--2"><span>והחזרים מחברות הביטוח</span></span></h1>
 <div class="story" id="story">
@@ -112,13 +112,21 @@
 <p class="story__line"><strong>הכסף נכנס לחשבון.</strong> חברת הביטוח מעבירה את התשלום, והרכב חוזר לכביש.</p>
 </div>
 </div>
+<div class="live" id="live" data-s="0" aria-hidden="true">
+<p class="live__head"><img src="assets/img/dana-avatar.webp" width="160" height="160" alt=""><span><strong>דנה אפרת, LDY</strong><small>המחשה של ליווי תביעה</small></span></p>
+<div class="live__body">
+<div class="live__g" data-at="0"><p class="live__b live__b--me">נכנסו בי ברכב. מה עושים עכשיו?</p></div>
+<div class="live__g" data-at="1"><p class="live__b live__b--dana">אני על זה. שלחו לי תמונות, ואני מדברת עם חברת הביטוח.</p>
+<ul class="live__list"><li>המסמכים רוכזו</li><li>שמאי תואם</li><li>התביעה הוגשה</li></ul></div>
+<div class="live__g live__pay" id="bank"><span class="bank__ic">₪</span><p><small>התקבלה העברה לחשבון</small><strong>₪40,000</strong><em>סכום להמחשה</em></p></div>
+</div>
+</div>
 <div class="hero__cta">
 <a class="btn btn--gold" data-magnetic href="#claim"><span>פתיחת תביעת רכב</span></a>
 <a class="btn btn--wa" data-magnetic href="https://wa.me/972523741419?text=%D7%94%D7%99%D7%99%20LDY%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A7%D7%91%D7%9C%20%D7%A2%D7%96%D7%A8%D7%94" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-wa"/></svg><span>וואטסאפ לדנה</span></a>
 <a class="btn btn--line" data-magnetic href="tel:+972533902747"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg><span>מתקשרים לדנה</span><bdi dir="ltr">053-390-2747</bdi></a>
 </div>
 </div>
-<div class="bank" id="bank" aria-hidden="true"><span class="bank__ic">₪</span><p><small>התקבלה העברה לחשבון</small><strong>₪40,000</strong><em>סכום להמחשה</em></p></div>
 </div>
 <div class="wrap"><div class="insurers__in pres__trust" id="insurers">
 <h2 id="ins-title" class="insurers__title">קשר ישיר עם חברות הביטוח בישראל</h2>
@@ -136,7 +144,7 @@
 <div class="wrap">
 <div class="dana__card">
 <div class="dana__body">
-<h2 id="dana-title">דנה, מי שמלווה אתכם אישית</h2>
+<h2 id="dana-title">דנה אפרת, מי שמלווה אתכם אישית</h2>
 <p class="dana__lead">מרגע התאונה ועד קבלת התשלום יש לכם כתובת אחת. דנה מרכזת את המסמכים, מדברת ישירות עם חברת הביטוח ומעדכנת אתכם לאורך הטיפול. ייעוץ ראשוני ללא תשלום.</p>
 <figure class="dana__quote"><blockquote><p>החוויה הייתה מעולה! הגעתי לדנה עם תביעה של אבא שלי והיא ישר עשתה סדר בדברים, תקתקה את התביעה ותוך שבועיים כל הכסף היה כבר בחשבון! ממליצה עליה בחום</p></blockquote><figcaption>הילה מור, ביקורת Google</figcaption></figure>
 <div class="dana__cta">

@@ -917,3 +917,68 @@ html:not(.motion) .story__line{transition:none;transform:none}
 @media (min-width:1000px){.pres__host img{width:clamp(300px,27vw,400px)}}
 @media (max-width:999px){.pres__host img{height:clamp(170px,calc(100svh - 590px),660px)}}
 @media (min-width:768px) and (max-width:999px){.has-film .pres__trust{margin-block-end:64px}}
+
+/* v17: the case, live - what Dana does, step by step, in step with the film */
+.story__lines{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.live{display:grid;gap:10px;padding:14px;border-radius:24px;background:linear-gradient(150deg,rgba(46,37,31,.78),rgba(20,16,14,.7));-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(230,190,115,.45);box-shadow:0 30px 70px -34px #000;color:#fff}
+.live__head{display:flex;align-items:center;gap:10px;margin:0;padding-block-end:10px;border-block-end:1px solid rgba(255,255,255,.14)}
+.live__head img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--gold-hi)}
+.live__head span{display:grid;line-height:1.25}
+.live__head strong{font-size:1rem}
+.live__head small{font-size:.8125rem;color:#D9CFC4}
+.live__body{display:grid;gap:10px}
+.live__g{display:grid;gap:8px;opacity:0;transform:translateY(12px);transition:opacity .5s ease,transform .6s var(--ease)}
+.live[data-s="0"] .live__g[data-at="0"],.live[data-s="1"] .live__g[data-at],.live[data-s="2"] .live__g[data-at],.live__g.is-on{opacity:1;transform:none}
+.live__b{margin:0;max-width:88%;padding:10px 14px;border-radius:18px;font-size:1rem;line-height:1.4}
+.live__b--me{justify-self:end;background:#F6F0E8;color:#1B1613;border-end-end-radius:6px}
+.live__b--dana{justify-self:start;background:linear-gradient(135deg,#E6BE73,#C8923A);color:#1B1613;font-weight:600;border-end-start-radius:6px}
+.live__list{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0;padding:0;list-style:none}
+.live__list li{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);font-size:.875rem;font-weight:600;opacity:0;transform:translateX(10px);transition:opacity .4s ease,transform .5s var(--ease)}
+.live__list li::before{content:"";width:9px;height:5px;border:2px solid var(--gold-hi);border-block-start:0;border-inline-end:0;transform:rotate(-45deg) translateY(-2px)}
+.live[data-s="1"] .live__list li,.live[data-s="2"] .live__list li{opacity:1;transform:none}
+.live[data-s="1"] .live__list li:nth-child(1){transition-delay:1.1s}
+.live[data-s="1"] .live__list li:nth-child(2){transition-delay:2s}
+.live[data-s="1"] .live__list li:nth-child(3){transition-delay:2.9s}
+.live__pay{grid-template-columns:auto 1fr;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:rgba(255,252,247,.97);color:#1B1613}
+.live__pay p{display:grid;margin:0;line-height:1.25}
+.live__pay small{font-size:.8125rem;color:#5F554C}
+.live__pay strong{font:700 1.5rem/1.1 var(--display);direction:ltr;text-align:end}
+.live__pay em{font-style:normal;font-size:.75rem;color:#5F554C}
+.has-film .hero.pres{background:linear-gradient(0deg,rgba(20,16,14,.94) 0%,rgba(20,16,14,.66) 44%,rgba(20,16,14,.3) 100%)}
+@media (min-width:1000px){.pres__copy{gap:18px}.has-film .pres .hero__title{font-size:clamp(2.25rem,4.4vw,3.6rem)}}
+@media (max-width:999px){
+  /* one stage at a time, in a fixed slot */
+  .live{padding:10px 12px;gap:0;border-radius:20px}
+  .live__head{display:none}
+  .live__body{min-height:98px;align-items:center}
+  .live__g{grid-area:1/1}
+  .live[data-s="1"] .live__g[data-at="0"],.live[data-s="2"] .live__g[data-at]{opacity:0;transform:translateY(-10px)}
+  .live__b{font-size:.9375rem;padding:8px 12px}
+  .live__list li{font-size:.8125rem;padding:3px 10px 3px 8px}
+  .pres__host img{height:clamp(150px,calc(100svh - 690px),660px)}
+}
+@media (max-width:760px){
+  .pres__trust .insurers__title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .has-film .pres__trust{padding:10px 14px;margin-block-start:12px}
+  .live__body{min-height:88px}
+  .pres__host img{height:clamp(160px,calc(100svh - 628px),660px)}
+  .pres__host figcaption{padding:7px 18px;margin-block-start:-16px}
+  .pres__host strong{font-size:1.375rem}
+}
+/* v17b: no empty top - Dana takes whatever height is left; lighter glass */
+.has-film{--glass:rgba(255,251,245,.76)}
+.has-film .how__steps li,.has-film .svc li,.has-film .rev figure,.has-film .faq .acc{--soft:#41372F}
+.live{background:linear-gradient(150deg,rgba(46,37,31,.6),rgba(20,16,14,.5))}
+.dana__card{background:linear-gradient(150deg,rgba(46,37,31,.58),rgba(20,16,14,.46))}
+.has-film .glass{background:linear-gradient(150deg,rgba(255,252,247,.86),rgba(255,248,238,.78))}
+.has-film .hero.pres{background:linear-gradient(0deg,rgba(20,16,14,.9) 0%,rgba(20,16,14,.5) 44%,rgba(20,16,14,.16) 100%)}
+@media (max-width:999px){
+  .pres__host img{height:max(160px,calc(100svh - 628px));max-width:88vw;object-position:50% 20%}
+}
+@media (min-width:761px) and (max-width:999px){.pres__host img{height:max(200px,calc(100svh - 640px))}}
+/* a phone showing the desktop-width page: scale the type up so it reads */
+@media (min-width:700px) and (max-width:999px) and (max-aspect-ratio:3/5){
+  html{font-size:145%}
+  .pres__host img{height:max(260px,calc(100svh - 900px))}
+  .btn{min-height:76px}
+}
