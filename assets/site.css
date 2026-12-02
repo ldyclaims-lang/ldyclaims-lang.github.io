@@ -492,3 +492,21 @@ bdi{white-space:nowrap}
   .hero__title{font-size:clamp(3.4rem,5.2vw,6.25rem)}
   .film__stage{border-radius:32px;max-height:calc(100svh - var(--hdr) - 190px);margin-inline:auto}
 }
+
+/* logo, intro and curtain transition */
+.logo{align-items:center}
+.logo__car{width:52px;height:auto;fill:var(--gold-hi);flex:none;margin-inline-end:-2px}
+.ftr__logo{width:132px;height:auto;flex:none}
+.lg-ldy{font:700 74px var(--display);fill:#fff;letter-spacing:2px}
+.lg-sub{font:600 23px var(--body);fill:#C5D0DD;letter-spacing:7px}
+.intro,.wipe{display:none}
+html.intro-on{overflow:hidden}
+.intro-on .intro{display:grid;place-items:center;position:fixed;inset:0;z-index:200;animation:intro-kill .01s 8s forwards}
+@keyframes intro-kill{to{visibility:hidden}}
+.intro__curtain,.wipe__curtain{position:absolute;inset:0;width:100%;height:100%}
+.intro__fill,.wipe__fill{fill:#071322}
+.intro__edge,.wipe__edge{fill:none;stroke:var(--gold);stroke-width:3;vector-effect:non-scaling-stroke}
+.intro__logo{position:relative;width:min(78vw,580px);height:auto;overflow:visible}
+.motion .wipe{display:block;position:fixed;inset:0;z-index:190;pointer-events:none;visibility:hidden;overflow:hidden}
+.motion .wipe.is-on{visibility:visible;pointer-events:auto}
+.wipe__car{position:absolute;top:50%;left:0;width:min(78vw,720px);height:auto;fill:var(--gold-hi);transform:translate(110vw,-50%)}
