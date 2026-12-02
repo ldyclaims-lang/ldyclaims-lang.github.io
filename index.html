@@ -21,14 +21,14 @@
 <link rel="preload" href="assets/fonts/frank-he.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/assistant-he.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,q){d.classList.add('js');q=new URLSearchParams(location.search).get('motion');if(q==='on'||(q!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('motion');if(d.classList.contains('motion')){try{if(!sessionStorage.getItem('ldy-intro'))d.classList.add('intro-on')}catch(e){}}})(document.documentElement)</script>
-<link rel="stylesheet" href="assets/site.css?v=15">
+<link rel="stylesheet" href="assets/site.css?v=16">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"LDY בית לתביעות רכב","alternateName":"LDY Vehicle Claims","description":"בית לתביעות רכב והחזרים מחברות הביטוח. ליווי אישי מרגע התאונה ועד קבלת התשלום.","url":"https://ldy.co.il/","telephone":"+972533902747","email":"support@ldy.co.il","image":"https://ldyclaims-lang.github.io/assets/img/og.png","logo":"https://ldyclaims-lang.github.io/ldy-logo.png","areaServed":{"@type":"Country","name":"IL"},"knowsLanguage":"he"}
 </script>
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/vendor/lenis.min.js"></script>
-<script defer src="assets/site.js?v=15"></script>
+<script defer src="assets/site.js?v=16"></script>
 <link rel="preload" as="image" href="assets/film/fm1.webp" media="(max-width:760px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/film/fd1.webp" media="(min-width:761px)" fetchpriority="high">
 </head>
@@ -97,8 +97,8 @@
 <main id="main">
 <section class="hero pres" id="top" aria-labelledby="hero-title">
 <div class="wrap pres__in">
+<figure class="pres__host"><picture><source srcset="assets/img/dana.avif" type="image/avif"><source srcset="assets/img/dana.webp" type="image/webp"><img src="assets/img/dana.jpg" alt="דנה מ־LDY" width="360" height="400" fetchpriority="high"></picture><figcaption><strong>דנה</strong><span>מלווה אתכם אישית, מהתאונה ועד קבלת התשלום</span></figcaption></figure>
 <div class="pres__copy">
-<a class="pres__dana" href="#dana"><img src="assets/img/dana-avatar.webp" width="160" height="160" alt=""><span><strong>דנה מלווה אתכם אישית</strong>מהתאונה ועד קבלת התשלום</span></a>
 <h1 id="hero-title" class="hero__title"><span class="ln"><span>הבית שלך לתביעות רכב</span></span><span class="ln ln--2"><span>והחזרים מחברות הביטוח</span></span></h1>
 <div class="story" id="story">
 <ol class="story__steps">
@@ -120,12 +120,21 @@
 </div>
 <div class="bank" id="bank" aria-hidden="true"><span class="bank__ic">₪</span><p><small>התקבלה העברה לחשבון</small><strong>₪40,000</strong><em>סכום להמחשה</em></p></div>
 </div>
+<div class="wrap"><div class="insurers__in pres__trust" id="insurers">
+<h2 id="ins-title" class="insurers__title">קשר ישיר עם חברות הביטוח בישראל</h2>
+<ul class="insurers__list">
+<li><img src="assets/img/insurer-1.webp" alt="ביטוח ישיר" width="284" height="120"></li>
+<li><img src="assets/img/insurer-2.webp" alt="שלמה ביטוח" width="257" height="120"></li>
+<li><img src="assets/img/insurer-3.webp" alt="הראל" width="336" height="120"></li>
+<li><img src="assets/img/insurer-4.webp" alt="הפניקס" width="270" height="120"></li>
+<li><img src="assets/img/insurer-5.webp" alt="הכשרה חברה לביטוח" width="433" height="120"></li>
+</ul>
+</div></div>
 <p class="pres__note">סרטון להמחשה, נוצר בבינה מלאכותית.</p>
 </section>
 <section class="dana" id="dana" aria-labelledby="dana-title">
 <div class="wrap">
 <div class="dana__card">
-<figure class="dana__photo"><picture><source srcset="assets/img/dana.avif" type="image/avif"><source srcset="assets/img/dana.webp" type="image/webp"><img src="assets/img/dana.jpg" alt="דנה מ־LDY" width="360" height="400" loading="lazy"></picture></figure>
 <div class="dana__body">
 <h2 id="dana-title">דנה, מי שמלווה אתכם אישית</h2>
 <p class="dana__lead">מרגע התאונה ועד קבלת התשלום יש לכם כתובת אחת. דנה מרכזת את המסמכים, מדברת ישירות עם חברת הביטוח ומעדכנת אתכם לאורך הטיפול. ייעוץ ראשוני ללא תשלום.</p>
@@ -153,19 +162,6 @@
 <li><span class="how__n" aria-hidden="true">4</span><h3>התשלום מגיע אליכם</h3><p>כשהתביעה מאושרת, חברת הביטוח מעבירה את התשלום.</p></li>
 </ol>
 <div class="how__cta"><a class="btn btn--gold" href="#claim"><span>פתיחת תביעת רכב</span></a><p>כדאי להכין רישיון רכב, תמונות מהאירוע ופרטי הביטוח, אם יש.</p></div>
-</div>
-</section>
-
-<section class="insurers" id="insurers" aria-labelledby="ins-title">
-<div class="wrap insurers__in">
-<h2 id="ins-title" class="insurers__title">קשר ישיר עם חברות הביטוח בישראל</h2>
-<ul class="insurers__list">
-<li><img src="assets/img/insurer-1.webp" alt="ביטוח ישיר" width="284" height="120" loading="lazy"></li>
-<li><img src="assets/img/insurer-2.webp" alt="שלמה ביטוח" width="257" height="120" loading="lazy"></li>
-<li><img src="assets/img/insurer-3.webp" alt="הראל" width="336" height="120" loading="lazy"></li>
-<li><img src="assets/img/insurer-4.webp" alt="הפניקס" width="270" height="120" loading="lazy"></li>
-<li><img src="assets/img/insurer-5.webp" alt="הכשרה חברה לביטוח" width="433" height="120" loading="lazy"></li>
-</ul>
 </div>
 </section>
 
