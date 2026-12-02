@@ -570,3 +570,12 @@ html.intro-on{overflow:hidden}
 @keyframes cap-in{from{opacity:0;transform:translateY(6px)}}
 @media (max-width:520px){.film__cap{min-height:128px;padding:12px 14px;gap:12px}}
 @media print{.film__cap{display:none}}
+
+/* ---------- the original LDY logo artwork ---------- */
+.logo__img{height:58px;width:auto;flex:none;display:block}
+@media (max-width:520px){.logo__img{height:44px}}
+.intro__logo{position:relative;width:min(74vw,520px);height:auto;aspect-ratio:532/411;overflow:visible;will-change:transform,filter}
+.intro__img{display:block;width:100%;height:100%}
+.intro__shine{position:absolute;inset:0;pointer-events:none;-webkit-mask:url(img/ldy-logo-full.webp) center/100% 100% no-repeat;mask:url(img/ldy-logo-full.webp) center/100% 100% no-repeat;background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.9) 50%,rgba(255,255,255,0) 58%) 130% 0/260% 100% no-repeat}
+.wipe__logo{position:absolute;top:50%;left:50%;width:min(60vw,380px);height:auto;margin:0;translate:-50% -50%;opacity:0}
+.ftr__logo{width:150px;height:auto;flex:none;background:#fff;border-radius:16px;padding:10px 14px}
