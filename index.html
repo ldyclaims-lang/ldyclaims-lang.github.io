@@ -21,27 +21,22 @@
 <link rel="preload" href="assets/fonts/frank-he.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/assistant-he.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d,q){d.classList.add('js');q=new URLSearchParams(location.search).get('motion');if(q==='on'||(q!=='off'&&!matchMedia('(prefers-reduced-motion: reduce)').matches))d.classList.add('motion');if(d.classList.contains('motion')){try{if(!sessionStorage.getItem('ldy-intro'))d.classList.add('intro-on')}catch(e){}}})(document.documentElement)</script>
-<link rel="stylesheet" href="assets/site.css?v=5">
+<link rel="stylesheet" href="assets/site.css?v=6">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LocalBusiness","name":"LDY בית לתביעות רכב","alternateName":"LDY Vehicle Claims","description":"בית לתביעות רכב והחזרים מחברות הביטוח. ליווי אישי מרגע התאונה ועד קבלת התשלום.","url":"https://ldy.co.il/","telephone":"+972533902747","email":"support@ldy.co.il","image":"https://ldyclaims-lang.github.io/assets/img/og.png","logo":"https://ldyclaims-lang.github.io/ldy-logo.png","areaServed":{"@type":"Country","name":"IL"},"knowsLanguage":"he"}
 </script>
 <script defer src="assets/vendor/gsap.min.js"></script>
 <script defer src="assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="assets/vendor/lenis.min.js"></script>
-<script defer src="assets/site.js?v=5"></script>
+<script defer src="assets/site.js?v=6"></script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן הראשי</a>
 <div class="intro" id="intro" aria-hidden="true">
 <svg class="intro__curtain" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="intro__fill" d="M0 0H100V100Q50 100 0 100Z"/><path class="intro__edge" d="M0 100Q50 100 100 100"/></svg>
-<svg class="intro__logo" viewBox="30 20 472 384"><defs><mask id="lg-m" maskUnits="userSpaceOnUse" x="0" y="0" width="532" height="411"><path class="lg-mask" pathLength="1" fill="none" stroke="#fff" stroke-width="46" stroke-linejoin="round" d="M92 392V86L266 34 441 86V392"/><path class="lg-mask2" pathLength="1" fill="none" stroke="#fff" stroke-width="64" d="M70 364H462"/></mask><clipPath id="lg-clip"><use href="#lg-car"/></clipPath></defs>
-<g mask="url(#lg-m)"><use href="#lg-badge" fill="url(#lg-g)"/></g>
-<g class="lg-stars" fill="#fff"><path d="M212.0 352.0L214.7 359.3L222.5 359.6L216.4 364.4L218.5 371.9L212.0 367.6L205.5 371.9L207.6 364.4L201.5 359.6L209.3 359.3Z"/><path d="M266.0 350.0L269.2 358.6L278.4 359.0L271.2 364.7L273.6 373.5L266.0 368.5L258.4 373.5L260.8 364.7L253.6 359.0L262.8 358.6Z"/><path d="M320.0 352.0L322.7 359.3L330.5 359.6L324.4 364.4L326.5 371.9L320.0 367.6L313.5 371.9L315.6 364.4L309.5 359.6L317.3 359.3Z"/></g>
-<g class="lg-carg"><use class="lg-car-line" href="#lg-car" fill="none" stroke="#E7C983" stroke-width="1.6" stroke-linejoin="round"/><use class="lg-car" href="#lg-car" fill="#F7F1E1" fill-rule="evenodd"/><g clip-path="url(#lg-clip)"><g transform="skewX(-24)"><rect class="lg-shine" x="60" y="60" width="70" height="200" fill="#E7C983"/></g></g></g>
-<text class="lg-ldy" x="266" y="299" text-anchor="middle">LDY</text><text class="lg-sub" x="266" y="329" text-anchor="middle" direction="rtl">בית תביעות</text>
-</svg>
+<div class="intro__logo"><img class="intro__img" src="assets/img/ldy-logo-full.webp" width="532" height="411" alt=""><span class="intro__shine"></span></div>
 </div>
-<div class="wipe" id="wipe" aria-hidden="true"><svg class="wipe__curtain" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="wipe__fill" d="M0 100V100Q50 100 100 100V100Z"/><path class="wipe__edge" d="M0 100Q50 100 100 100"/></svg><svg class="wipe__car" viewBox="40 70 452 180"><use href="#lg-car" fill-rule="evenodd"/></svg></div>
+<div class="wipe" id="wipe" aria-hidden="true"><svg class="wipe__curtain" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="wipe__fill" d="M0 100V100Q50 100 100 100V100Z"/><path class="wipe__edge" d="M0 100Q50 100 100 100"/></svg><img class="wipe__logo" src="assets/img/ldy-logo-full.webp" width="532" height="411" alt="" loading="lazy"></div>
 
 <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
 <defs>
@@ -78,7 +73,7 @@
 
 <header class="hdr" id="hdr">
 <div class="wrap hdr__in">
-<a class="logo" href="#top" aria-label="LDY, לראש העמוד"><svg class="logo__car" viewBox="40 70 452 180" aria-hidden="true"><use href="#lg-car" fill-rule="evenodd"/></svg><span class="logo__mark">LDY</span><span class="logo__sub">בית לתביעות רכב</span></a>
+<a class="logo" href="#top" aria-label="LDY, לראש העמוד"><img class="logo__img" src="assets/img/ldy-logo-full.webp" width="532" height="411" alt=""><span class="logo__mark">LDY</span><span class="logo__sub">בית לתביעות רכב</span></a>
 <nav class="nav" id="nav" aria-label="ניווט ראשי">
 <a href="#journey">מסלול התביעה</a>
 <a href="#services">השירותים שלנו</a>
@@ -483,7 +478,7 @@
 
 <footer class="ftr">
 <div class="wrap ftr__in">
-<div class="ftr__brand"><svg class="ftr__logo" viewBox="30 20 472 384" role="img" aria-label="הלוגו של LDY, בית תביעות"><use href="#i-logo"/></svg><p>הבית שלך לתביעות רכב והחזרים מחברות הביטוח.</p></div>
+<div class="ftr__brand"><img class="ftr__logo" src="assets/img/ldy-logo-full.webp" width="532" height="411" alt="הלוגו של LDY, בית תביעות" loading="lazy"><p>הבית שלך לתביעות רכב והחזרים מחברות הביטוח.</p></div>
 <nav aria-label="קישורי תחתית"><a href="#services">השירותים שלנו</a><a href="#process">איך זה עובד</a><a href="#claim">טופס תביעת רכב</a><a href="accessibility.html">הצהרת נגישות</a><a href="privacy.html">מדיניות פרטיות</a></nav>
 <div class="ftr__contact"><a href="tel:+972533902747"><bdi dir="ltr">053-390-2747</bdi></a><a href="mailto:support@ldy.co.il"><bdi dir="ltr">support@ldy.co.il</bdi></a></div>
 <p class="ftr__legal">הסכומים המוצגים באתר הם להמחשה בלבד ואינם התחייבות לתוצאה. © <span id="year">2026</span> כל הזכויות שמורות ל־LDY.</p>
