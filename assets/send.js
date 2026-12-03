@@ -30,7 +30,7 @@ window.LDYSend = (() => {
   /* rows: [[label, value]], files: [{ tag, label, file }] -> { skipped: [labels of files left out] } */
   async function send(subject, rows, files) {
     const fd = new FormData();
-    fd.append('_subject', subject);
+    fd.append('_subject', 'הודעה מהאתר שמיכאל בנה לי: ' + subject);
     fd.append('_template', 'table');
     fd.append('_captcha', 'false');
     rows.forEach(([k, v]) => { if (v) fd.append(k, v); });

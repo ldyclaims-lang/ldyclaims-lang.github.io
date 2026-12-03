@@ -999,7 +999,7 @@
       sending = true; nextBtn.disabled = true; backBtn.disabled = true; label.textContent = 'שולחים את הפרטים…';
       alertEl.hidden = true;
       try {
-        const res = await window.LDYSend.send('פנייה חדשה מהאתר: ' + rows[0][1], rows, files);
+        const res = await window.LDYSend.send('פנייה חדשה, ' + rows[0][1], rows, files);
         try { if (res.skipped.length) sessionStorage.setItem('ldy-skipped', res.skipped.join(', ')); else sessionStorage.removeItem('ldy-skipped'); } catch (e) { /* private mode */ }
         clearDraft();
         show(0, false);
