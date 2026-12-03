@@ -29,6 +29,13 @@ window.LDYSend = (() => {
     } catch (e) { return file; }
   }
 
+  async function prepare(file) {
+    const f = await shrink(file);
+    if (f !== file) return f;
+    try { return new File([await file.arrayBuffer()], file.name, { type: file.type, lastModified: file.lastModified }); }
+    catch (e) { return file; }
+  }
+
   /* One email per submission. Without files it goes through the relay's JSON endpoint. With files it goes
      through the form endpoint (the JSON one drops attachments); its answer page is readable cross-origin,
      so success is confirmed there too. Each post is tried twice. Any number of files: they are packed
@@ -71,7 +78,7 @@ window.LDYSend = (() => {
     const tooBig = [], batches = [];
     let cur = null, used = 0, count = 0;
     for (const [i, it] of files.entries()) {
-      const f = await shrink(it.file);
+      const f = it.file._ready ? it.file : await prepare(it.file);
       if (f.size > BUDGET) { tooBig.push(it.label + ' (' + it.file.name + ')'); continue; }
       if (!cur || used + f.size > BUDGET) { cur = []; used = 0; batches.push(cur); }
       used += f.size; count++;
@@ -79,6 +86,7 @@ window.LDYSend = (() => {
     }
     const bigNote = tooBig.length ? ' לא צורפו כי כל אחד מהם גדול מ־9MB, צריך לבקש מהלקוח: ' + tooBig.join(', ') + '.' : '';
     const failed = [];
+    let why = '';
     for (const [k, items] of batches.entries()) {
       if (opt.onStage) opt.onStage(batches.length > 1 ? 'מעלים את הקבצים, חלק ' + (k + 1) + ' מתוך ' + batches.length + '…' : 'שולחים את הפרטים והקבצים…');
       const build = () => {
@@ -89,13 +97,13 @@ window.LDYSend = (() => {
         items.forEach(([f, name], n) => fd.append('attachment' + (n + 1), f, name));
         return fd;
       };
-      try { await twice(() => withFiles(build())); } catch (e) { items.forEach(x => failed.push(x[2] + ' (' + x[1] + ')')); }
+      try { await twice(() => withFiles(build())); } catch (e) { why = String((e && (e.name + ': ' + e.message)) || e).slice(0, 120); items.forEach(x => failed.push(x[2] + ' (' + x[1] + ')')); }
     }
     const delivered = count - failed.length;
     if (opt.filesRequired && failed.length) throw new Error('files');
     if (!delivered) {
       // no email with files went out: the details still have to arrive, and say what is missing
-      await twice(() => textOnly('הקבצים שהלקוח צירף לא עלו, צריך לבקש אותם ממנו: ' + failed.concat(tooBig).join(', ') + '.'));
+      await twice(() => textOnly('הקבצים שהלקוח צירף לא עלו, צריך לבקש אותם ממנו: ' + failed.concat(tooBig).join(', ') + '.' + (why ? ' (פרט טכני למיכאל: ' + why + ')' : '')));
     }
     return { skipped: failed.concat(tooBig) };
   }
@@ -114,5 +122,5 @@ window.LDYSend = (() => {
     alertEl.scrollIntoView({ block: 'center' });
   }
 
-  return { send, whatsapp, fail };
+  return { send, prepare, whatsapp, fail };
 })();
