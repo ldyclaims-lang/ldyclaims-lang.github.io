@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="preload" href="assets/fonts/frank-he.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/assistant-he.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/site.css?v=22">
+<link rel="stylesheet" href="assets/site.css?v=23">
 </head>
 <body class="page">
 <a class="skip" href="#main">דילוג לתוכן הראשי</a>
@@ -49,6 +49,7 @@
 
 <section class="panel poa2__form" aria-labelledby="sign-title">
 <h2 id="sign-title">פרטי החותם/ת</h2>
+<p class="form-alert form-alert--note" id="poa-skipped" hidden>פרטי התביעה נשלחו, אבל חלק מהקבצים היו גדולים מדי ולא צורפו: <span></span>. אפשר לשלוח אותם לדנה <a href="https://wa.me/972523741419" target="_blank" rel="noopener">בוואטסאפ</a>.</p>
 <form id="poa-form" novalidate>
 <p class="form-alert" id="poa-alert" role="alert" tabindex="-1" hidden></p>
 <div class="grid">
@@ -66,10 +67,9 @@
 <p class="note">רוצים לדבר עם דנה לפני שחותמים? <a class="lnk" href="tel:+972533902747"><bdi dir="ltr">053-390-2747</bdi></a></p>
 </form>
 <div class="poa2__done" id="poa-done" tabindex="-1" hidden>
-<h2>החתימה עדיין לא נשלחה</h2>
-<p>האתר הזה נמצא בהקמה ועדיין לא מחובר למערכת של LDY, ולכן הפרטים והחתימה לא נשמרו ולא הועברו לאף אחד.</p>
-<p>כדי לחתום בפועל:</p>
-<a class="btn btn--gold" href="https://ldy.co.il/power-of-attorney/">לחתימה באתר הפעיל של LDY</a>
+<h2>ייפוי הכוח נשלח</h2>
+<p>הפרטים והחתימה נשלחו ל־LDY. ניצור איתכם קשר להמשך הטיפול.</p>
+<a class="btn btn--gold" href="https://wa.me/972523741419" target="_blank" rel="noopener">לשיחה עם דנה בוואטסאפ</a>
 <a class="lnk" href="tel:+972533902747">או בטלפון: <bdi dir="ltr">053-390-2747</bdi></a>
 </div>
 </section>
@@ -81,6 +81,7 @@
 <div class="ftr__contact"><a href="tel:+972533902747"><bdi dir="ltr">053-390-2747</bdi></a><a href="mailto:support@ldy.co.il"><bdi dir="ltr">support@ldy.co.il</bdi></a></div>
 <p class="ftr__legal">הסכומים המוצגים באתר הם להמחשה בלבד ואינם התחייבות לתוצאה. © 2026 כל הזכויות שמורות ל־LDY.</p>
 </div></footer>
-<script src="assets/poa.js?v=1" defer></script>
+<script src="assets/send.js?v=23" defer></script>
+<script src="assets/poa.js?v=23" defer></script>
 </body>
 </html>
