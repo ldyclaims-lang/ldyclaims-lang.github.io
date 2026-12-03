@@ -8,7 +8,7 @@ window.LDYSend = (() => {
   const WHATSAPP = 'https://wa.me/972523741419?text=';
   const BUDGET = 9 * 1024 * 1024; // the relay accepts 10MB of attachments per message
   const TIMEOUT = 60000;
-  const FILES_TIMEOUT = 150000;
+  const FILES_TIMEOUT = 180000;
 
   const ext = f => (f.name.match(/\.[a-z0-9]{2,5}$/i) || [''])[0].toLowerCase();
 
@@ -52,38 +52,43 @@ window.LDYSend = (() => {
       try { return await fetch(url, Object.assign({ method: 'POST', signal: ctl.signal }, init)); } finally { clearTimeout(timer); }
     };
 
-    const sent = [], skipped = [];
-    let withFiles = null;
+    /* any number of files: they are packed into as many emails as needed, each under the relay's 10MB */
+    const sent = [], skipped = [], batches = [];
     if (files && files.length) {
-      withFiles = base();
-      withFiles.append('_subject', title + ' (עם הקבצים)');
-      let used = 0;
+      let cur = null, used = 0;
       for (const [i, it] of files.entries()) {
         const f = await shrink(it.file);
-        if (used + f.size > BUDGET) { skipped.push(it.label); continue; }
+        if (f.size > BUDGET) { skipped.push(it.label + ' (' + it.file.name + ')'); continue; }
+        if (!cur || used + f.size > BUDGET) { cur = []; used = 0; batches.push(cur); }
         used += f.size;
         const name = it.tag + '-' + (i + 1) + (ext(f) || '.jpg');
-        withFiles.append('attachment' + (i + 1), f, name);
+        cur.push([f, name]);
         sent.push(it.label + ' (' + name + ')');
       }
     }
+    const part = k => batches.length > 1 ? ' (עם הקבצים, חלק ' + (k + 1) + ' מתוך ' + batches.length + ')' : ' (עם הקבצים)';
 
     const fd = base();
     fd.append('_subject', title);
-    if (withFiles) {
-      fd.append('קבצים', (sent.length ? sent.length + ' קבצים מגיעים במייל נפרד, שכותרתו מסתיימת ב"(עם הקבצים)": ' + sent.join(', ') + '. אם הוא לא הגיע תוך כמה דקות, צריך לבקש את הקבצים מהלקוח.' : '') +
-        (skipped.length ? ' לא נשלחו כי היו גדולים מדי: ' + skipped.join(', ') + '.' : ''));
+    if (files && files.length) {
+      fd.append('קבצים', (sent.length ? sent.length + ' קבצים מגיעים ב' + (batches.length > 1 ? '־' + batches.length + ' מיילים נפרדים' : 'מייל נפרד') + ', שהכותרת שלהם מסתיימת ב"(עם הקבצים)": ' + sent.join(', ') + '. אם משהו לא הגיע תוך כמה דקות, צריך לבקש את הקבצים מהלקוח.' : '') +
+        (skipped.length ? ' לא נשלחו כי כל אחד מהם גדול מ־9MB: ' + skipped.join(', ') + '.' : ''));
     }
     const r = await post(ENDPOINT, { headers: { Accept: 'application/json' }, body: fd }, TIMEOUT);
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || String(j.success) !== 'true') throw new Error((j && j.message) || 'HTTP ' + r.status);
 
-    if (sent.length) {
-      if (opt.onStage) opt.onStage('הפרטים נשלחו. מעלים את הקבצים, זה יכול לקחת עד דקה…');
-      try { await post(FILES_ENDPOINT, { mode: 'no-cors', body: withFiles }, FILES_TIMEOUT); }
-      catch (e) {
+    if (batches.length) {
+      if (opt.onStage) opt.onStage('הפרטים נשלחו. מעלים את הקבצים, זה יכול לקחת דקה או שתיים…');
+      const results = await Promise.all(batches.map((items, k) => {
+        const wf = base();
+        wf.append('_subject', title + part(k));
+        items.forEach(([f, name], n) => wf.append('attachment' + (n + 1), f, name));
+        return post(FILES_ENDPOINT, { mode: 'no-cors', body: wf }, FILES_TIMEOUT).then(() => true, () => false);
+      }));
+      if (results.includes(false)) {
         if (opt.filesRequired) throw new Error('files');
-        files.forEach(it => { if (!skipped.includes(it.label)) skipped.push(it.label); });
+        batches.forEach((items, k) => { if (!results[k]) items.forEach(x => skipped.push(x[1])); });
       }
     }
     return { skipped };
