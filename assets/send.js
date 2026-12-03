@@ -8,6 +8,7 @@ window.LDYSend = (() => {
   const WHATSAPP = 'https://wa.me/972523741419?text=';
   const BUDGET = 9 * 1024 * 1024; // the relay accepts 10MB of attachments per message
   const TIMEOUT = 60000;
+  const FILES_TIMEOUT = 150000;
 
   const ext = f => (f.name.match(/\.[a-z0-9]{2,5}$/i) || [''])[0].toLowerCase();
 
@@ -28,12 +29,15 @@ window.LDYSend = (() => {
     } catch (e) { return file; }
   }
 
-  /* The relay's confirming (AJAX) endpoint drops attachments, so a message with files goes out twice:
-     1. the complete form with its files, as a normal form post. The browser cannot read that answer.
-     2. the same details as text through the confirming endpoint. Its answer decides success.
-     rows: [[label, value]], files: [{ tag, label, file }], opt.filesRequired: fail when the files post fails
+  /* The relay's confirming (AJAX) endpoint drops attachments, and its form endpoint, which keeps them,
+     can take about a minute and gives the browser no readable answer. So a message with files goes out twice:
+     1. the details as text through the confirming endpoint. Its answer decides success.
+     2. the same details with the files, as a normal form post, while the visitor sees a progress line.
+     rows: [[label, value]], files: [{ tag, label, file }]
+     opt.filesRequired: fail when the files post fails; opt.onStage(text): progress line for the button
      -> { skipped: [labels of files that did not go out] } */
   async function send(subject, rows, files, opt) {
+    opt = opt || {};
     const base = () => {
       const fd = new FormData();
       fd.append('_template', 'table');
@@ -42,16 +46,16 @@ window.LDYSend = (() => {
       return fd;
     };
     const title = 'הודעה מהאתר שמיכאל בנה לי: ' + subject;
-    const post = async (url, init) => {
+    const post = async (url, init, ms) => {
       const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), TIMEOUT);
+      const timer = setTimeout(() => ctl.abort(), ms);
       try { return await fetch(url, Object.assign({ method: 'POST', signal: ctl.signal }, init)); } finally { clearTimeout(timer); }
     };
 
     const sent = [], skipped = [];
-    let filesNote = '';
+    let withFiles = null;
     if (files && files.length) {
-      const withFiles = base();
+      withFiles = base();
       withFiles.append('_subject', title + ' (עם הקבצים)');
       let used = 0;
       for (const [i, it] of files.entries()) {
@@ -62,26 +66,26 @@ window.LDYSend = (() => {
         withFiles.append('attachment' + (i + 1), f, name);
         sent.push(it.label + ' (' + name + ')');
       }
-      let delivered = false;
-      if (sent.length) {
-        try { await post(FILES_ENDPOINT, { mode: 'no-cors', body: withFiles }); delivered = true; } catch (e) { /* reported below */ }
-      }
-      if (!delivered) {
-        if (opt && opt.filesRequired) throw new Error('files');
-        files.forEach(it => { if (!skipped.includes(it.label)) skipped.push(it.label); });
-        filesNote = 'הקבצים לא נשלחו. צריך לבקש אותם מהלקוח: ' + files.map(it => it.label).join(', ');
-      } else {
-        filesNote = sent.length + ' קבצים נשלחו במייל נפרד שכותרתו מסתיימת ב"(עם הקבצים)": ' + sent.join(', ') +
-          (skipped.length ? '. לא נשלחו כי היו גדולים מדי: ' + skipped.join(', ') : '');
-      }
     }
 
     const fd = base();
     fd.append('_subject', title);
-    if (filesNote) fd.append('קבצים', filesNote);
-    const r = await post(ENDPOINT, { headers: { Accept: 'application/json' }, body: fd });
+    if (withFiles) {
+      fd.append('קבצים', (sent.length ? sent.length + ' קבצים מגיעים במייל נפרד, שכותרתו מסתיימת ב"(עם הקבצים)": ' + sent.join(', ') + '. אם הוא לא הגיע תוך כמה דקות, צריך לבקש את הקבצים מהלקוח.' : '') +
+        (skipped.length ? ' לא נשלחו כי היו גדולים מדי: ' + skipped.join(', ') + '.' : ''));
+    }
+    const r = await post(ENDPOINT, { headers: { Accept: 'application/json' }, body: fd }, TIMEOUT);
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || String(j.success) !== 'true') throw new Error((j && j.message) || 'HTTP ' + r.status);
+
+    if (sent.length) {
+      if (opt.onStage) opt.onStage('הפרטים נשלחו. מעלים את הקבצים, זה יכול לקחת עד דקה…');
+      try { await post(FILES_ENDPOINT, { mode: 'no-cors', body: withFiles }, FILES_TIMEOUT); }
+      catch (e) {
+        if (opt.filesRequired) throw new Error('files');
+        files.forEach(it => { if (!skipped.includes(it.label)) skipped.push(it.label); });
+      }
+    }
     return { skipped };
   }
 

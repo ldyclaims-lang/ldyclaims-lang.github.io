@@ -72,7 +72,7 @@
       const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(pad, 0, 0);
       const blob = await new Promise(r => c.toBlob(r, 'image/png'));
       if (!blob) throw new Error('signature');
-      await window.LDYSend.send('ייפוי כוח חתום, ' + rows[0][1], rows, [{ tag: 'signature', label: 'חתימה', file: new File([blob], 'signature.png', { type: 'image/png' }) }], { filesRequired: true });
+      await window.LDYSend.send('ייפוי כוח חתום, ' + rows[0][1], rows, [{ tag: 'signature', label: 'חתימה', file: new File([blob], 'signature.png', { type: 'image/png' }) }], { filesRequired: true, onStage: () => { label.textContent = 'שולחים את החתימה, עד דקה…'; } });
       try { sessionStorage.removeItem('ldy-skipped'); } catch (er) { /* private mode */ }
       form.hidden = true;
       const done = $('poa-done'); done.hidden = false; done.focus();
