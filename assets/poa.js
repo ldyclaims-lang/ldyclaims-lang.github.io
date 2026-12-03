@@ -1,4 +1,4 @@
-/* Power of attorney: validation and signature pad. Nothing is sent anywhere: the site has no backend yet. */
+/* Power of attorney: validation, signature pad, and delivery to the LDY inbox (assets/send.js). */
 (() => {
   'use strict';
   const form = document.getElementById('poa-form');
@@ -24,6 +24,12 @@
   pad.addEventListener('pointerup', stop); pad.addEventListener('pointercancel', stop);
   $('sig-clear').addEventListener('click', () => { fit(); pad.focus(); });
 
+  /* files the claim form could not fit into its email */
+  try {
+    const s = sessionStorage.getItem('ldy-skipped'), n = $('poa-skipped');
+    if (s && n) { n.querySelector('span').textContent = s; n.hidden = false; }
+  } catch (e) { /* private mode */ }
+
   const wrap = el => el.closest('.f');
   function clearErr(el) { const f = wrap(el), e = f.querySelector('.err'); if (e) e.remove(); el.removeAttribute('aria-invalid'); }
   function setErr(el, msg) {
@@ -32,8 +38,10 @@
     wrap(el).appendChild(e); el.setAttribute('aria-invalid', 'true');
   }
   form.addEventListener('input', e => { if (e.target.matches('input')) clearErr(e.target); });
-  form.addEventListener('submit', e => {
+  let sending = false;
+  form.addEventListener('submit', async e => {
     e.preventDefault();
+    if (sending) return;
     const bad = [];
     const need = (id, msg, test) => { const el = $(id), v = el.value.trim(); if (!v || (test && !test(v))) { setErr(el, msg); bad.push(el); } else clearErr(el); };
     need('p-fname', 'נא למלא שם פרטי');
@@ -47,9 +55,33 @@
       bad[0].focus();
       return;
     }
-    // No backend is connected yet, so nothing is transmitted or stored. Say so plainly.
-    form.hidden = true;
-    const done = $('poa-done'); done.hidden = false; done.focus();
-    done.scrollIntoView({ block: 'center' });
+    const val = id => $(id).value.trim();
+    const rows = [
+      ['שם מלא', val('p-fname') + ' ' + val('p-lname')],
+      ['תעודת זהות', val('p-id')],
+      ['מספר רישוי רכב', val('p-plate')],
+      ['תאריך האירוע', val('p-date').split('-').reverse().join('.')],
+      ['מסמך', 'ייפוי כוח שנחתם באתר LDY. החתימה מצורפת כתמונה.'],
+      ['מועד החתימה', new Date().toLocaleString('he-IL')]
+    ];
+    const btn = form.querySelector('button[type=submit]'), label = btn.querySelector('span'), was = label.textContent;
+    sending = true; btn.disabled = true; label.textContent = 'שולחים…'; alertEl.hidden = true;
+    try {
+      // the pad is transparent: put the signature on white so it reads in any mail client
+      const c = document.createElement('canvas'); c.width = pad.width; c.height = pad.height;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(pad, 0, 0);
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      if (!blob) throw new Error('signature');
+      await window.LDYSend.send('ייפוי כוח חתום: ' + rows[0][1], rows, [{ tag: 'signature', label: 'חתימה', file: new File([blob], 'signature.png', { type: 'image/png' }) }]);
+      try { sessionStorage.removeItem('ldy-skipped'); } catch (er) { /* private mode */ }
+      form.hidden = true;
+      const done = $('poa-done'); done.hidden = false; done.focus();
+      done.scrollIntoView({ block: 'center' });
+    } catch (err) {
+      window.LDYSend.fail(alertEl, 'השליחה לא הצליחה, והפרטים והחתימה עדיין כאן. אפשר לנסות שוב, או לכתוב לדנה בוואטסאפ ונשלים את החתימה יחד:',
+        window.LDYSend.whatsapp('ייפוי הכוח באתר לא נשלח, אשמח לעזרה', rows.slice(0, 1).concat(rows.slice(2, 4))));
+    } finally {
+      sending = false; btn.disabled = false; label.textContent = was;
+    }
   });
 })();
