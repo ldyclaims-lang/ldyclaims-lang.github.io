@@ -29,13 +29,13 @@ window.LDYSend = (() => {
     } catch (e) { return file; }
   }
 
-  /* The relay's confirming (AJAX) endpoint drops attachments, and its form endpoint, which keeps them,
-     can take about a minute and gives the browser no readable answer. So a message with files goes out twice:
-     1. the details as text through the confirming endpoint. Its answer decides success.
-     2. the same details with the files, as a normal form post, while the visitor sees a progress line.
+  /* One email per submission. Without files it goes through the relay's JSON endpoint. With files it goes
+     through the form endpoint (the JSON one drops attachments); its answer page is readable cross-origin,
+     so success is confirmed there too. Each post is tried twice. Any number of files: they are packed
+     into as many emails as needed, each under the relay's 10MB.
      rows: [[label, value]], files: [{ tag, label, file }]
-     opt.filesRequired: fail when the files post fails; opt.onStage(text): progress line for the button
-     -> { skipped: [labels of files that did not go out] } */
+     opt.filesRequired: fail when the files cannot be delivered; opt.onStage(text): progress line
+     -> { skipped: [names of files that did not go out] } */
   async function send(subject, rows, files, opt) {
     opt = opt || {};
     const base = () => {
@@ -51,47 +51,53 @@ window.LDYSend = (() => {
       const timer = setTimeout(() => ctl.abort(), ms);
       try { return await fetch(url, Object.assign({ method: 'POST', signal: ctl.signal }, init)); } finally { clearTimeout(timer); }
     };
+    const textOnly = async note => {
+      const fd = base();
+      fd.append('_subject', title);
+      if (note) fd.append('קבצים', note);
+      const r = await post(ENDPOINT, { headers: { Accept: 'application/json' }, body: fd }, TIMEOUT);
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j || String(j.success) !== 'true') throw new Error((j && j.message) || 'HTTP ' + r.status);
+    };
+    const withFiles = async fd => {
+      const r = await post(FILES_ENDPOINT, { body: fd }, FILES_TIMEOUT);
+      const page = await r.text();
+      if (!r.ok || !/submitted successfully/i.test(page)) throw new Error('files HTTP ' + r.status);
+    };
+    const twice = async fn => { try { return await fn(); } catch (e) { return await fn(); } };
 
-    /* any number of files: they are packed into as many emails as needed, each under the relay's 10MB */
-    const sent = [], skipped = [], batches = [];
-    if (files && files.length) {
-      let cur = null, used = 0;
-      for (const [i, it] of files.entries()) {
-        const f = await shrink(it.file);
-        if (f.size > BUDGET) { skipped.push(it.label + ' (' + it.file.name + ')'); continue; }
-        if (!cur || used + f.size > BUDGET) { cur = []; used = 0; batches.push(cur); }
-        used += f.size;
-        const name = it.tag + '-' + (i + 1) + (ext(f) || '.jpg');
-        cur.push([f, name]);
-        sent.push(it.label + ' (' + name + ')');
-      }
-    }
-    const part = k => batches.length > 1 ? ' (עם הקבצים, חלק ' + (k + 1) + ' מתוך ' + batches.length + ')' : ' (עם הקבצים)';
+    if (!files || !files.length) { await twice(() => textOnly('')); return { skipped: [] }; }
 
-    const fd = base();
-    fd.append('_subject', title);
-    if (files && files.length) {
-      fd.append('קבצים', (sent.length ? sent.length + ' קבצים מגיעים ב' + (batches.length > 1 ? '־' + batches.length + ' מיילים נפרדים' : 'מייל נפרד') + ', שהכותרת שלהם מסתיימת ב"(עם הקבצים)": ' + sent.join(', ') + '. אם משהו לא הגיע תוך כמה דקות, צריך לבקש את הקבצים מהלקוח.' : '') +
-        (skipped.length ? ' לא נשלחו כי כל אחד מהם גדול מ־9MB: ' + skipped.join(', ') + '.' : ''));
+    const tooBig = [], batches = [];
+    let cur = null, used = 0, count = 0;
+    for (const [i, it] of files.entries()) {
+      const f = await shrink(it.file);
+      if (f.size > BUDGET) { tooBig.push(it.label + ' (' + it.file.name + ')'); continue; }
+      if (!cur || used + f.size > BUDGET) { cur = []; used = 0; batches.push(cur); }
+      used += f.size; count++;
+      cur.push([f, it.tag + '-' + (i + 1) + (ext(f) || '.jpg'), it.label]);
     }
-    const r = await post(ENDPOINT, { headers: { Accept: 'application/json' }, body: fd }, TIMEOUT);
-    const j = await r.json().catch(() => null);
-    if (!r.ok || !j || String(j.success) !== 'true') throw new Error((j && j.message) || 'HTTP ' + r.status);
-
-    if (batches.length) {
-      if (opt.onStage) opt.onStage('הפרטים נשלחו. מעלים את הקבצים, זה יכול לקחת דקה או שתיים…');
-      const results = await Promise.all(batches.map((items, k) => {
-        const wf = base();
-        wf.append('_subject', title + part(k));
-        items.forEach(([f, name], n) => wf.append('attachment' + (n + 1), f, name));
-        return post(FILES_ENDPOINT, { mode: 'no-cors', body: wf }, FILES_TIMEOUT).then(() => true, () => false);
-      }));
-      if (results.includes(false)) {
-        if (opt.filesRequired) throw new Error('files');
-        batches.forEach((items, k) => { if (!results[k]) items.forEach(x => skipped.push(x[1])); });
-      }
+    const bigNote = tooBig.length ? ' לא צורפו כי כל אחד מהם גדול מ־9MB, צריך לבקש מהלקוח: ' + tooBig.join(', ') + '.' : '';
+    const failed = [];
+    for (const [k, items] of batches.entries()) {
+      if (opt.onStage) opt.onStage(batches.length > 1 ? 'מעלים את הקבצים, חלק ' + (k + 1) + ' מתוך ' + batches.length + '…' : 'שולחים את הפרטים והקבצים…');
+      const build = () => {
+        const fd = base();
+        fd.append('_subject', title + (batches.length > 1 ? ' (עם הקבצים, חלק ' + (k + 1) + ' מתוך ' + batches.length + ')' : ' (עם הקבצים)'));
+        fd.append('קבצים', items.length + ' קבצים מצורפים למייל הזה: ' + items.map(x => x[2] + ' (' + x[1] + ')').join(', ') + '.' +
+          (batches.length > 1 ? ' סך הכול ' + count + ' קבצים ב־' + batches.length + ' מיילים.' : '') + bigNote);
+        items.forEach(([f, name], n) => fd.append('attachment' + (n + 1), f, name));
+        return fd;
+      };
+      try { await twice(() => withFiles(build())); } catch (e) { items.forEach(x => failed.push(x[2] + ' (' + x[1] + ')')); }
     }
-    return { skipped };
+    const delivered = count - failed.length;
+    if (opt.filesRequired && failed.length) throw new Error('files');
+    if (!delivered) {
+      // no email with files went out: the details still have to arrive, and say what is missing
+      await twice(() => textOnly('הקבצים שהלקוח צירף לא עלו, צריך לבקש אותם ממנו: ' + failed.concat(tooBig).join(', ') + '.'));
+    }
+    return { skipped: failed.concat(tooBig) };
   }
 
   const whatsapp = (title, rows) => WHATSAPP + encodeURIComponent(
