@@ -822,7 +822,8 @@
     $$('input[type=file]', form).forEach(input => {
       const box = input.closest('.f');
       const list = $('.up__list', box);
-      const limit = Number(input.dataset.limit) || 1;
+      let kept = [];
+      const put = list => { const dt = new DataTransfer(); list.forEach(f => dt.items.add(f)); input.files = dt.files; kept = [...input.files]; };
       const render = () => {
         list.innerHTML = '';
         [...input.files].forEach((file, i) => {
@@ -834,9 +835,7 @@
           rm.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>';
           rm.setAttribute('aria-label', 'הסרת הקובץ ' + file.name);
           rm.addEventListener('click', () => {
-            const dt = new DataTransfer();
-            [...input.files].forEach((f, k) => { if (k !== i) dt.items.add(f); });
-            input.files = dt.files;
+            put([...input.files].filter((f, k) => k !== i));
             render();
             setError(box, check(box));
             input.focus();
@@ -846,17 +845,13 @@
         });
       };
       input.addEventListener('change', () => {
-        let msg = '';
-        if (input.files.length > limit) {
-          const dt = new DataTransfer();
-          [...input.files].slice(0, limit).forEach(f => dt.items.add(f));
-          input.files = dt.files;
-          msg = `אפשר לצרף עד ${limit} קבצים. שמרנו את ${limit} הראשונים.`;
-        }
+        // a second pick adds to the first instead of replacing it
+        const same = (x, y) => x.name === y.name && x.size === y.size && x.lastModified === y.lastModified;
+        put(kept.concat([...input.files].filter(f => !kept.some(k => same(k, f)))));
         render();
-        setError(box, msg || check(box));
+        setError(box, check(box));
       });
-      form.addEventListener('reset', () => setTimeout(render));
+      form.addEventListener('reset', () => { kept = []; setTimeout(render); });
     });
 
     /* saved progress (this device only, never files) */
