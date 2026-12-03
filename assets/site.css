@@ -1158,3 +1158,6 @@ html:not(.motion) .story__line{transition:none;transform:none}
 .form-alert a{color:inherit;text-decoration:underline;white-space:nowrap}
 .form-alert--note{background:#FFF6DF;color:#5C4306}
 .btn[disabled]{opacity:.6;pointer-events:none}
+
+/* v28: a hidden panel stays hidden (the confirmation showed before anything was sent) */
+.poa2__done[hidden],#poa-form[hidden]{display:none}
