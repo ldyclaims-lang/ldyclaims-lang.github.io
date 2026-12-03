@@ -956,14 +956,60 @@
       }
     }
 
-    function advance() {
-      if (!validateStep(step)) return;
+    /* everything the visitor filled, as labelled rows for the email */
+    function payload() {
+      const d = snapshot();
+      const yn = v => v === 'yes' ? 'כן' : v === 'no' ? 'לא' : '';
+      const need = (d.need || []).map(v => v === 'global' ? 'דוח גלובאלי' : 'טוטאלוס').join(', ');
+      const rows = [
+        ['שם מלא', [d.fname, d.lname].filter(Boolean).join(' ')],
+        ['טלפון נייד', d.phone],
+        ['email', d.email],
+        ['איך הגיע/ה', d.source],
+        ['ביטוח', d.insured === 'insured' ? (d.insurer || 'חברת ביטוח') : 'לא מבוטח/ת'],
+        ['תיאור האירוע', d.description],
+        ['תאריך האירוע', d.date ? d.date.split('-').reverse().join('.') : ''],
+        ['שעת האירוע', d.time],
+        ['מקום האירוע', d.address],
+        ['הפונה נהג/ה ברכב', yn(d.driver)],
+        ['תביעת צד ג׳', yn(d.thirdparty)],
+        ['מספר רכב פוגע', d.thirdparty === 'yes' ? d.offender_plate : ''],
+        ['הרכב תוקן', yn(d.repaired)],
+        ['מוסך', d.repaired === 'yes' ? d.garage : ''],
+        ['שמאי', d.repaired === 'yes' ? d.assessor : d.assessor_unfixed],
+        ['נדרש', d.repaired === 'no' ? need : ''],
+        ['אישור שמירת הפרטים', 'אושר']
+      ].filter(r => r[1]);
+      const tags = { driver_license: ['driver-license', 'רישיון נהג'], license: ['car-license', 'רישיון רכב'], photos: ['scene-photo', 'תמונה ממקום האירוע'], third_license: ['third-party-license', 'רישיון רכב צד ג׳'] };
+      const files = [];
+      $$('input[type=file]', form).forEach(inp => {
+        if (inp.disabled) return;
+        const t = tags[inp.name] || ['file', 'קובץ'];
+        [...inp.files].forEach(f => files.push({ tag: t[0], label: t[1], file: f }));
+      });
+      return { rows, files };
+    }
+
+    let sending = false;
+    async function advance() {
+      if (sending || !validateStep(step)) return;
       if (step < panels.length - 1) { show(step + 1); save(); return; }
-      // Same end state as the previous site: nothing is sent from this page;
-      // the visitor continues to the power-of-attorney step.
-      clearDraft();
-      show(0, false);
-      location.assign('power-of-attorney.html');
+      const { rows, files } = payload();
+      const label = $('span', nextBtn), was = label.textContent;
+      sending = true; nextBtn.disabled = true; backBtn.disabled = true; label.textContent = 'שולחים את הפרטים…';
+      alertEl.hidden = true;
+      try {
+        const res = await window.LDYSend.send('פנייה חדשה מהאתר: ' + rows[0][1], rows, files);
+        try { if (res.skipped.length) sessionStorage.setItem('ldy-skipped', res.skipped.join(', ')); else sessionStorage.removeItem('ldy-skipped'); } catch (e) { /* private mode */ }
+        clearDraft();
+        show(0, false);
+        location.assign('power-of-attorney.html');
+      } catch (err) {
+        // the details stay in the form and in the saved draft; nothing is lost
+        window.LDYSend.fail(alertEl, 'השליחה לא הצליחה, והפרטים עדיין כאן. אפשר לנסות שוב, או לשלוח אותם עכשיו לדנה בוואטסאפ:', window.LDYSend.whatsapp('פנייה חדשה מהאתר (הטופס לא נשלח)', rows));
+      } finally {
+        sending = false; nextBtn.disabled = false; backBtn.disabled = false; label.textContent = was;
+      }
     }
     form.addEventListener('submit', e => { e.preventDefault(); advance(); });
     backBtn.addEventListener('click', () => show(step - 1));
