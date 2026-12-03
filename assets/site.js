@@ -823,7 +823,8 @@
       const box = input.closest('.f');
       const list = $('.up__list', box);
       let kept = [];
-      const put = list => { const dt = new DataTransfer(); list.forEach(f => dt.items.add(f)); input.files = dt.files; kept = [...input.files]; };
+      const put = list => { kept = list.slice(); const dt = new DataTransfer(); kept.forEach(f => dt.items.add(f)); input.files = dt.files; };
+      input._kept = () => kept;
       const render = () => {
         list.innerHTML = '';
         [...input.files].forEach((file, i) => {
@@ -835,7 +836,7 @@
           rm.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>';
           rm.setAttribute('aria-label', 'הסרת הקובץ ' + file.name);
           rm.addEventListener('click', () => {
-            put([...input.files].filter((f, k) => k !== i));
+            put(kept.filter((f, k) => k !== i));
             render();
             setError(box, check(box));
             input.focus();
@@ -844,10 +845,23 @@
           list.append(li);
         });
       };
-      input.addEventListener('change', () => {
+      input.addEventListener('change', async () => {
         // a second pick adds to the first instead of replacing it
-        const same = (x, y) => x.name === y.name && x.size === y.size && x.lastModified === y.lastModified;
-        put(kept.concat([...input.files].filter(f => !kept.some(k => same(k, f)))));
+        const same = (x, y) => x._src === y.name + '|' + y.size + '|' + y.lastModified;
+        const picked = [...input.files].filter(f => !f._ready && !kept.some(k => same(k, f)));
+        if (!picked.length) { put(kept); render(); return; }
+        // read and shrink right away, while the phone still lets the page read the file
+        box.classList.add('is-busy');
+        const ready = [];
+        for (const f of picked) {
+          const r = await window.LDYSend.prepare(f);
+          const g = new File([r], r.name, { type: r.type, lastModified: f.lastModified });
+          g._ready = true; g._src = f.name + '|' + f.size + '|' + f.lastModified;
+          ready.push(g);
+        }
+        box.classList.remove('is-busy');
+        kept = kept.concat(ready);
+        put(kept);
         render();
         setError(box, check(box));
       });
@@ -980,7 +994,7 @@
       $$('input[type=file]', form).forEach(inp => {
         if (inp.disabled) return;
         const t = tags[inp.name] || ['file', 'קובץ'];
-        [...inp.files].forEach(f => files.push({ tag: t[0], label: t[1], file: f }));
+        (inp._kept ? inp._kept() : [...inp.files]).forEach(f => files.push({ tag: t[0], label: t[1], file: f }));
       });
       return { rows, files };
     }
