@@ -1,5 +1,7 @@
-/* Delivers a filled form to the LDY inbox by email (through the FormSubmit relay).
-   send() resolves only when the relay confirms; anything else rejects, and the page
+/* Delivers a filled form to the LDY inbox by email.
+   On the business's own server (the page then carries <meta name="ldy-send">) the form is posted to that
+   server, which sends one email with the attachments. Anywhere else, or if that fails, it goes through
+   the FormSubmit relay. send() resolves only on a confirmed answer; anything else rejects, and the page
    then offers WhatsApp so a lead is never dropped silently. */
 window.LDYSend = (() => {
   'use strict';
@@ -9,6 +11,8 @@ window.LDYSend = (() => {
   const BUDGET = 9 * 1024 * 1024; // the relay accepts 10MB of attachments per message
   const TIMEOUT = 60000;
   const FILES_TIMEOUT = 180000;
+  const SERVER = ((document.querySelector('meta[name="ldy-send"]') || {}).content || '').trim();
+  const SERVER_BUDGET = 18 * 1024 * 1024; // per email, when the business's own server sends it
 
   const ext = f => (f.name.match(/\.[a-z0-9]{2,5}$/i) || [''])[0].toLowerCase();
 
@@ -73,18 +77,57 @@ window.LDYSend = (() => {
     };
     const twice = async fn => { try { return await fn(); } catch (e) { return await fn(); } };
 
-    if (!files || !files.length) { await twice(() => textOnly('')); return { skipped: [] }; }
-
-    const tooBig = [], batches = [];
-    let cur = null, used = 0, count = 0;
-    for (const [i, it] of files.entries()) {
+    /* files are read and shrunk once, then packed into emails of at most `budget` bytes */
+    const ready = [], tooBig = [];
+    for (const [i, it] of (files || []).entries()) {
       const f = it.file._ready ? it.file : await prepare(it.file);
       if (f.size > BUDGET) { tooBig.push(it.label + ' (' + it.file.name + ')'); continue; }
-      if (!cur || used + f.size > BUDGET) { cur = []; used = 0; batches.push(cur); }
-      used += f.size; count++;
-      cur.push([f, it.tag + '-' + (i + 1) + (ext(f) || '.jpg'), it.label]);
+      ready.push([f, it.tag + '-' + (i + 1) + (ext(f) || '.jpg'), it.label]);
     }
+    const pack = budget => {
+      const out = []; let cur = null, used = 0;
+      ready.forEach(x => { if (!cur || used + x[0].size > budget) { cur = []; used = 0; out.push(cur); } used += x[0].size; cur.push(x); });
+      return out;
+    };
+    const count = ready.length;
     const bigNote = tooBig.length ? ' לא צורפו כי כל אחד מהם גדול מ־9MB, צריך לבקש מהלקוח: ' + tooBig.join(', ') + '.' : '';
+    const filesLine = (items, k, n) => items.length + ' קבצים מצורפים למייל הזה: ' + items.map(x => x[2] + ' (' + x[1] + ')').join(', ') + '.' +
+      (n > 1 ? ' סך הכול ' + count + ' קבצים ב־' + n + ' מיילים.' : '') + bigNote;
+    const partOf = (k, n) => n > 1 ? ' (חלק ' + (k + 1) + ' מתוך ' + n + ')' : '';
+
+    /* 1. the business's own server */
+    if (SERVER) {
+      const parts = count ? pack(SERVER_BUDGET) : [[]];
+      const one = async (items, k) => {
+        const fd = new FormData();
+        fd.append('subject', subject + partOf(k, parts.length));
+        fd.append('rows', JSON.stringify(rows.filter(r => r[1]).concat(items.length || bigNote ? [['קבצים', items.length ? filesLine(items, k, parts.length) : bigNote.trim()]] : [])));
+        fd.append('website', '');
+        items.forEach(([f, name], n) => fd.append('file' + (n + 1), f, name));
+        const r = await post(SERVER, { headers: { Accept: 'application/json' }, body: fd }, FILES_TIMEOUT);
+        const j = await r.json().catch(() => null);
+        if (!r.ok || !j || j.ok !== true) throw new Error('server ' + r.status + ' ' + ((j && (j.code || j.message)) || ''));
+      };
+      try {
+        if (opt.onStage && count) opt.onStage('שולחים את הפרטים והקבצים…');
+        await twice(() => one(parts[0], 0));
+        const lost = [];
+        for (let k = 1; k < parts.length; k++) {
+          if (opt.onStage) opt.onStage('מעלים את הקבצים, חלק ' + (k + 1) + ' מתוך ' + parts.length + '…');
+          try { await twice(() => one(parts[k], k)); } catch (e) { parts[k].forEach(x => lost.push(x[2] + ' (' + x[1] + ')')); }
+        }
+        if (opt.filesRequired && lost.length) throw new Error('files');
+        return { skipped: lost.concat(tooBig) };
+      } catch (e) { /* the server did not confirm: go on to the relay below */ }
+    }
+
+    /* 2. the FormSubmit relay */
+    if (!count) {
+      await twice(() => textOnly(bigNote.trim()));
+      if (opt.filesRequired && tooBig.length) throw new Error('files');
+      return { skipped: tooBig };
+    }
+    const batches = pack(BUDGET);
     const failed = [];
     let why = '';
     for (const [k, items] of batches.entries()) {
@@ -92,8 +135,7 @@ window.LDYSend = (() => {
       const build = () => {
         const fd = base();
         fd.append('_subject', title + (batches.length > 1 ? ' (עם הקבצים, חלק ' + (k + 1) + ' מתוך ' + batches.length + ')' : ' (עם הקבצים)'));
-        fd.append('קבצים', items.length + ' קבצים מצורפים למייל הזה: ' + items.map(x => x[2] + ' (' + x[1] + ')').join(', ') + '.' +
-          (batches.length > 1 ? ' סך הכול ' + count + ' קבצים ב־' + batches.length + ' מיילים.' : '') + bigNote);
+        fd.append('קבצים', filesLine(items, k, batches.length));
         items.forEach(([f, name], n) => fd.append('attachment' + (n + 1), f, name));
         return fd;
       };
